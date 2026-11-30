@@ -157,7 +157,7 @@ const Login = () => {
             </div>
 
             <button type="submit" className="login-submit-btn">
-              <span>Entrar na Plataforma</span>
+              <span>Entrar</span>
               <svg
                 width="20"
                 height="20"
