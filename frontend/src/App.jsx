@@ -1,14 +1,70 @@
 import Cookies from "js-cookie";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import AuthGate from "./components/AuthGate";
+import ProtectedRoute from "./components/ProtectedRoute";
+import Sidebar from "./components/Sidebar";
+import { AuthProvider } from "./contexts/AuthProvider";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
+import { ACCESS } from "./config/permissions";
 
-function PrivateRoute({ children }) {
-  return Cookies.get("token") ? children : <Navigate to="/login" replace />;
+function BomFamiliasRoute() {
+  return <SectionPlaceholder title="B.O.M das Famílias" />;
+}
+
+function PrivateRoutes() {
+  if (!Cookies.get("token")) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return (
+    <AuthProvider>
+      <AuthGate>
+        <div className="app-shell">
+          <Sidebar />
+          <div className="app-main">
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/combos" element={<SectionPlaceholder title="Combos" />} />
+              <Route
+                path="/bom-familias"
+                element={
+                  <ProtectedRoute access={ACCESS.bom}>
+                    <BomFamiliasRoute />
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="/acessorios" element={<SectionPlaceholder title="Acessórios" />} />
+              <Route path="/dispositivos" element={<SectionPlaceholder title="Dispositivos" />} />
+              <Route path="/chips" element={<SectionPlaceholder title="Chips" />} />
+              <Route path="/itens" element={<SectionPlaceholder title="Itens" />} />
+              <Route
+                path="/usuarios"
+                element={
+                  <ProtectedRoute access={ACCESS.adminOnly}>
+                    <SectionPlaceholder title="Usuários" />
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </div>
+        </div>
+      </AuthGate>
+    </AuthProvider>
+  );
 }
 
 function PublicRoute({ children }) {
   return Cookies.get("token") ? <Navigate to="/" replace /> : children;
+}
+
+function SectionPlaceholder({ title }) {
+  return (
+    <main style={{ padding: "2rem" }}>
+      <h1>{title}</h1>
+    </main>
+  );
 }
 
 function App() {
@@ -23,15 +79,7 @@ function App() {
             </PublicRoute>
           }
         />
-        <Route
-          path="/"
-          element={
-            <PrivateRoute>
-              <Home />
-            </PrivateRoute>
-          }
-        />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="/*" element={<PrivateRoutes />} />
       </Routes>
     </BrowserRouter>
   );
