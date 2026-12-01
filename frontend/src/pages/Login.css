@@ -76,6 +76,17 @@
   gap: 1.125rem;
 }
 
+.login-error-alert {
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(231, 25, 90, 0.3);
+  background-color: rgba(231, 25, 90, 0.08);
+  color: #b41046;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+
 .login-field {
   display: flex;
   flex-direction: column;
@@ -145,7 +156,9 @@
   padding: 0.75rem 1rem 0.75rem 2.75rem;
   min-height: 48px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .login-input--password {
@@ -180,7 +193,9 @@
   background: transparent;
   color: #5f5e5e;
   cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .login-toggle-password:hover {
@@ -241,7 +256,10 @@
   gap: 0.5rem;
   cursor: pointer;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-  transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.1s ease;
 }
 
 .login-submit-btn:hover {
@@ -256,6 +274,11 @@
 .login-submit-btn:focus-visible {
   outline: 3px solid #191c1d;
   outline-offset: 2px;
+}
+
+.login-submit-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
 }
 
 .login-footer {

@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import Cookies from "js-cookie";
+import api from "../services/api";
 import orangeLogo from "../assets/logo-laranja.png";
 import slide1 from "../assets/slide1.webp";
 import slide2 from "../assets/slide2.webp";
@@ -6,14 +9,21 @@ import slide3 from "../assets/slide3.webp";
 import "./Login.css";
 
 const CAROUSEL_SLIDES = [
-  { id: "slide-1", src: slide1, alt: "Imagem 1 da plataforma Quatenus MyChoice" },
-  { id: "slide-2", src: slide2, alt: "Imagem 2 da plataforma Quatenus MyChoice" },
-  { id: "slide-3", src: slide3, alt: "Imagem 3 da plataforma Quatenus MyChoice" },
+  { id: "slide-1", src: slide1, alt: "Foto da fachada da empresa" },
+  { id: "slide-2", src: slide2, alt: "Foto de um fazendeiro no campo com um trator no fundo" },
+  { id: "slide-3", src: slide3, alt: "Foto de caminhões estacionados em um pátio" },
 ];
 
 const Login = () => {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [fieldInvalid, setFieldInvalid] = useState({ email: false, password: false });
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -25,14 +35,44 @@ const Login = () => {
     return () => clearInterval(intervalId);
   }, []);
 
+  const syncFieldAria = (field, target) => {
+    const isInvalid = target.matches(":user-invalid");
+    setFieldInvalid((prev) => (prev[field] === isInvalid ? prev : { ...prev, [field]: isInvalid }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setErrorMessage("");
+    setIsSubmitting(true);
+
+    try {
+      const response = await api.post("/user/login", { email, password, rememberMe });
+      const token = response.data?.result?.token;
+
+      if (!token) {
+        setErrorMessage("Resposta inesperada do servidor ao autenticar.");
+        return;
+      }
+
+      Cookies.set("token", token, {
+        expires: rememberMe ? 30 : 3,
+        sameSite: "lax",
+      });
+
+      navigate("/", { replace: true });
+    } catch (error) {
+      const message = error.response?.data?.message || "Não foi possível entrar. Verifique sua conexão e tente novamente.";
+      setErrorMessage(message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <main className="login-page">
       <aside className="login-carousel-panel" aria-label="Destaques da plataforma">
         {CAROUSEL_SLIDES.map((slide, index) => (
-          <div
-            key={slide.id}
-            className={`login-carousel-slide${index === activeSlide ? " is-active" : ""}`}
-            aria-hidden={index !== activeSlide}>
+          <div key={slide.id} className={`login-carousel-slide${index === activeSlide ? " is-active" : ""}`} aria-hidden={index !== activeSlide}>
             <img src={slide.src} alt={slide.alt} className="login-carousel-image" />
           </div>
         ))}
@@ -44,7 +84,13 @@ const Login = () => {
         </header>
 
         <div className="login-form-container">
-          <form className="login-form" method="post" onSubmit={(e) => e.preventDefault()}>
+          <form className="login-form" method="post" onSubmit={handleSubmit}>
+            {errorMessage && (
+              <div className="login-error-alert" role="alert">
+                {errorMessage}
+              </div>
+            )}
+
             <div className="login-field">
               <label className="login-label" htmlFor="corporate-email">
                 E-mail
@@ -66,7 +112,17 @@ const Login = () => {
                   id="corporate-email"
                   name="email"
                   type="email"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (errorMessage) setErrorMessage("");
+                    if (fieldInvalid.email) syncFieldAria("email", e.target);
+                  }}
+                  onBlur={(e) => syncFieldAria("email", e.target)}
+                  onInvalid={(e) => syncFieldAria("email", e.target)}
+                  aria-invalid={fieldInvalid.email}
                   autoComplete="username"
+                  enterKeyHint="next"
                   spellCheck={false}
                   autoCapitalize="none"
                   autoCorrect="off"
@@ -82,7 +138,10 @@ const Login = () => {
                 <label className="login-label" htmlFor="corporate-password">
                   Senha
                 </label>
-                <a href="#recuperar-senha" className="login-forgot-link" onClick={(e) => e.preventDefault()}>
+                <a
+                  href="#recuperar-senha"
+                  className="login-forgot-link"
+                  onClick={(e) => alert("Para recuperar sua senha, será necessário abrir um caso no Salesforce para o Desenvolvimento.")}>
                   Esqueceu a senha?
                 </a>
               </div>
@@ -103,7 +162,17 @@ const Login = () => {
                   id="corporate-password"
                   name="password"
                   type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (errorMessage) setErrorMessage("");
+                    if (fieldInvalid.password) syncFieldAria("password", e.target);
+                  }}
+                  onBlur={(e) => syncFieldAria("password", e.target)}
+                  onInvalid={(e) => syncFieldAria("password", e.target)}
+                  aria-invalid={fieldInvalid.password}
                   autoComplete="current-password"
+                  enterKeyHint="done"
                   placeholder="••••••••••••"
                   required
                   className="login-input login-input--password"
@@ -151,26 +220,35 @@ const Login = () => {
 
             <div className="login-checkbox-row">
               <label className="login-checkbox-label" htmlFor="remember-me">
-                <input id="remember-me" name="remember" type="checkbox" defaultChecked className="login-checkbox" />
+                <input
+                  id="remember-me"
+                  name="remember"
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="login-checkbox"
+                />
                 <span>Manter-me conectado (30 dias)</span>
               </label>
             </div>
 
-            <button type="submit" className="login-submit-btn">
-              <span>Entrar</span>
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true">
-                <path d="M5 12h14" />
-                <path d="m12 5 7 7-7 7" />
-              </svg>
+            <button type="submit" className="login-submit-btn" disabled={isSubmitting}>
+              <span>{isSubmitting ? "Entrando..." : "Entrar"}</span>
+              {!isSubmitting && (
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true">
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              )}
             </button>
           </form>
         </div>
