@@ -5,6 +5,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Sidebar from "./components/Sidebar";
 import { AuthProvider } from "./contexts/AuthProvider";
 import Home from "./pages/Home";
+import Itens from "./pages/Itens";
 import Login from "./pages/Login";
 import { ACCESS } from "./config/permissions";
 
@@ -37,7 +38,7 @@ function PrivateRoutes() {
               <Route path="/acessorios" element={<SectionPlaceholder title="Acessórios" />} />
               <Route path="/dispositivos" element={<SectionPlaceholder title="Dispositivos" />} />
               <Route path="/chips" element={<SectionPlaceholder title="Chips" />} />
-              <Route path="/itens" element={<SectionPlaceholder title="Itens" />} />
+              <Route path="/itens" element={<Itens />} />
               <Route
                 path="/usuarios"
                 element={
