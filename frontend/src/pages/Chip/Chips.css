@@ -9,6 +9,10 @@
 }
 
 .chips-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   margin-bottom: 1.5rem;
 }
 
@@ -41,6 +45,60 @@
   gap: 1rem;
   padding: 1rem;
   margin-bottom: 1.5rem;
+}
+
+.chips-create-button,
+.chips-button {
+  min-height: 3rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.375rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chips-create-button {
+  min-height: 2rem;
+  padding: 0.375rem 0.625rem;
+  font-size: 0.75rem;
+}
+
+.chips-create-button,
+.chips-button-primary {
+  border: 1px solid #008c80;
+  background: #008c80;
+  color: #fff;
+}
+
+.chips-create-button:hover,
+.chips-button-primary:hover {
+  border-color: #00746b;
+  background: #00746b;
+}
+
+.chips-button-secondary {
+  border: 1px solid #c9d6e5;
+  background: #fff;
+  color: #40536e;
+}
+
+.chips-button-secondary:hover {
+  background: #f7f9fc;
+}
+
+.chips-create-button:focus-visible,
+.chips-button:focus-visible,
+.chips-dialog-close:focus-visible,
+.chips-form-field :is(input, textarea):focus-visible {
+  outline: 3px solid #17243b;
+  outline-offset: 2px;
+}
+
+.chips-button:disabled,
+.chips-dialog-close:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 
 .chips-reload {
@@ -154,9 +212,187 @@
   color: #b42318;
 }
 
+.chips-create-dialog {
+  width: min(40rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #17243b;
+  box-shadow: 0 1.5rem 4rem rgb(23 36 59 / 28%);
+}
+
+.chips-create-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.chips-create-dialog::backdrop {
+  overflow: hidden;
+  background: rgb(23 36 59 / 52%);
+  overscroll-behavior: contain;
+}
+
+.chips-create-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-bottom: 1px solid #e8edf3;
+}
+
+.chips-create-header h1 {
+  margin: 0.25rem 0 0;
+  font-size: 1.5rem;
+}
+
+.chips-eyebrow {
+  margin: 0;
+  color: #60728b;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.chips-dialog-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: #536884;
+  cursor: pointer;
+}
+
+.chips-dialog-close:hover {
+  background: #f0f4f8;
+  color: #17243b;
+}
+
+.chips-dialog-close svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.chips-create-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  padding: 1.5rem;
+}
+
+.chips-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.chips-form-field-wide {
+  grid-column: 1 / -1;
+}
+
+.chips-form-field label {
+  color: #263b55;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.chips-form-field :is(input, textarea) {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem;
+  border: 1px solid #9cacc0;
+  border-radius: 0.375rem;
+  background: #fff;
+  color: #17243b;
+  font: inherit;
+  font-size: max(1rem, 1em);
+}
+
+.chips-form-field textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.chips-form-field :is(input, textarea):user-invalid {
+  border-color: #b42318;
+}
+
+.chips-form-field small {
+  color: #60728b;
+  line-height: 1.4;
+}
+
+.chips-price-input {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.chips-price-input > span {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.75rem;
+  border: 1px solid #9cacc0;
+  border-right: 0;
+  border-radius: 0.375rem 0 0 0.375rem;
+  background: #f0f4f8;
+  color: #40536e;
+  font-weight: 700;
+}
+
+.chips-price-input > input {
+  border-radius: 0 0.375rem 0.375rem 0;
+}
+
+.chips-create-error {
+  margin: 0 1.5rem 1.5rem;
+  padding: 0.75rem;
+  border: 1px solid #f2b8b5;
+  border-radius: 0.375rem;
+  background: #fff1f0;
+  color: #8c1d18;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.chips-create-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid #e8edf3;
+  background: #f7f9fc;
+}
+
 @media (max-width: 600px) {
   .chips-page {
     padding: 1rem;
   }
 
+  .chips-header {
+    align-items: flex-start;
+  }
+
+  .chips-create-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .chips-form-field-wide {
+    grid-column: auto;
+  }
+
+  .chips-create-actions {
+    flex-direction: column-reverse;
+  }
+
+  .chips-create-actions .chips-button {
+    width: 100%;
+  }
 }
