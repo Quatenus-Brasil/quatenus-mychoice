@@ -45,6 +45,7 @@ const Chip = () => {
   const navigate = useNavigate();
   const { can } = useAuth();
   const editDialogRef = useRef(null);
+  const deleteDialogRef = useRef(null);
   const [chip, setChip] = useState(null);
   const [status, setStatus] = useState("loading");
   const [notFound, setNotFound] = useState(false);
@@ -57,6 +58,9 @@ const Chip = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [editError, setEditError] = useState("");
   const [saveMessage, setSaveMessage] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const [deleteDependents, setDeleteDependents] = useState([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -176,7 +180,7 @@ const Chip = () => {
       editDialogRef.current?.close();
 
       if (refreshedChip.code !== code) {
-        navigate(`/itens/${encodeURIComponent(refreshedChip.code)}`, {
+        navigate(`/chips/${encodeURIComponent(refreshedChip.code)}`, {
           replace: true,
           state: { chipId: refreshedChip._id, chipCode: refreshedChip.code },
         });
@@ -185,6 +189,44 @@ const Chip = () => {
       setEditError(error.response?.data?.message || error.message || "Não foi possível editar o chip.");
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const openDeleteDialog = () => {
+    setDeleteError("");
+    setDeleteDependents([]);
+    deleteDialogRef.current?.showModal();
+  };
+
+  const closeDeleteDialog = () => {
+    if (!isDeleting) deleteDialogRef.current?.close();
+  };
+
+  const handleDelete = async () => {
+    setIsDeleting(true);
+    setDeleteError("");
+    setDeleteDependents([]);
+
+    try {
+      const { data } = await api.delete(`/chip/${chip._id}`);
+
+      if (!data.success) {
+        throw new Error(data.message || "Não foi possível excluir o chip");
+      }
+
+      deleteDialogRef.current?.close();
+      navigate("/chips", {
+        replace: true,
+        state: { toast: `Chip "${chip.name}" excluído com sucesso.` },
+      });
+    } catch (error) {
+      const response = error.response?.data;
+      setDeleteDependents(Array.isArray(response?.result) ? response.result : []);
+      setDeleteError(
+        response?.message || error.message || "Não foi possível excluir o chip.",
+      );
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -202,8 +244,8 @@ const Chip = () => {
         <div className="chip-message chip-error" role="alert">
           <h1>{notFound ? "Chip não encontrado" : "Não foi possível carregar o chip"}</h1>
           <p>{notFound ? `Não existe um chip com o código ${code}.` : "Tente novamente em alguns instantes."}</p>
-          <Link className="chip-back-link" to="/itens">
-            Voltar para itens
+          <Link className="chip-back-link" to="/chips">
+            Voltar para chips
           </Link>
         </div>
       </main>
@@ -213,8 +255,8 @@ const Chip = () => {
   return (
     <main className="chip-page">
       <nav className="chip-breadcrumb" aria-label="Navegação estrutural">
-        <Link className="chip-back-link" to="/itens">
-          Itens
+        <Link className="chip-back-link" to="/chips">
+          chips
         </Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{chip.name}</span>
@@ -229,9 +271,14 @@ const Chip = () => {
           <div className="chip-header-actions">
             <span className="chip-code">{chip.code}</span>
             {can(ACCESS.write) && (
-              <button type="button" className="chip-edit-button" onClick={openEditDialog}>
-                Editar chip
-              </button>
+              <>
+                <button type="button" className="chip-edit-button" onClick={openEditDialog}>
+                  Editar chip
+                </button>
+                <button type="button" className="chip-delete-button" onClick={openDeleteDialog}>
+                  Excluir
+                </button>
+              </>
             )}
           </div>
         </header>
@@ -259,86 +306,136 @@ const Chip = () => {
       </article>
 
       {can(ACCESS.write) && (
-        <dialog
-          className="chip-edit-dialog"
-          ref={editDialogRef}
-          aria-labelledby="chip-edit-title"
-          onCancel={(event) => {
-            if (isSaving) event.preventDefault();
-          }}>
-          <form onSubmit={handleEditSubmit} aria-labelledby="chip-edit-title">
-            <header className="chip-edit-header">
-              <div>
-                <p className="chip-eyebrow">Edição de chip</p>
-                <h1 id="chip-edit-title">Editar {chip.name}</h1>
-              </div>
-              <button type="button" className="chip-dialog-close" onClick={closeEditDialog} disabled={isSaving} aria-label="Cancelar edição">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                  <path d="m6 6 12 12M18 6 6 18" />
-                </svg>
-              </button>
-            </header>
+        <>
+          <dialog
+            className="chip-edit-dialog"
+            ref={editDialogRef}
+            aria-labelledby="chip-edit-title"
+            onCancel={(event) => {
+              if (isSaving) event.preventDefault();
+            }}>
+            <form onSubmit={handleEditSubmit} aria-labelledby="chip-edit-title">
+              <header className="chip-edit-header">
+                <div>
+                  <p className="chip-eyebrow">Edição de chip</p>
+                  <h1 id="chip-edit-title">Editar {chip.name}</h1>
+                </div>
+                <button type="button" className="chip-dialog-close" onClick={closeEditDialog} disabled={isSaving} aria-label="Cancelar edição">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <path d="m6 6 12 12M18 6 6 18" />
+                  </svg>
+                </button>
+              </header>
 
-            <div className="chip-edit-fields">
-              <div className="chip-form-field">
-                <label htmlFor="chip-name">Nome</label>
-                <input id="chip-name" name="name" type="text" value={editForm.name} onChange={handleEditChange} required autoFocus />
-              </div>
+              <div className="chip-edit-fields">
+                <div className="chip-form-field">
+                  <label htmlFor="chip-name">Nome</label>
+                  <input id="chip-name" name="name" type="text" value={editForm.name} onChange={handleEditChange} required autoFocus />
+                </div>
 
-              <div className="chip-form-field">
-                <label htmlFor="chip-code">Código</label>
-                <input
-                  id="chip-code"
-                  name="code"
-                  type="text"
-                  value={editForm.code}
-                  onChange={handleEditChange}
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck="false"
-                  required
-                />
-              </div>
-
-              <div className="chip-form-field chip-form-field-wide">
-                <label htmlFor="chip-description">Descrição</label>
-                <textarea id="chip-description" name="desc" value={editForm.desc} onChange={handleEditChange} rows={4} required />
-              </div>
-
-              <div className="chip-form-field chip-form-field-wide">
-                <label htmlFor="chip-price">Preço</label>
-                <div className="chip-price-input">
-                  <span aria-hidden="true">R$</span>
+                <div className="chip-form-field">
+                  <label htmlFor="chip-code">Código</label>
                   <input
-                    id="chip-price"
-                    name="price"
+                    id="chip-code"
+                    name="code"
                     type="text"
-                    inputMode="decimal"
-                    value={editForm.price}
+                    value={editForm.code}
                     onChange={handleEditChange}
-                    aria-describedby="chip-price-help"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck="false"
                     required
                   />
                 </div>
+
+                <div className="chip-form-field chip-form-field-wide">
+                  <label htmlFor="chip-description">Descrição</label>
+                  <textarea id="chip-description" name="desc" value={editForm.desc} onChange={handleEditChange} rows={4} required />
+                </div>
+
+                <div className="chip-form-field chip-form-field-wide">
+                  <label htmlFor="chip-price">Preço</label>
+                  <div className="chip-price-input">
+                    <span aria-hidden="true">R$</span>
+                    <input
+                      id="chip-price"
+                      name="price"
+                      type="text"
+                      inputMode="decimal"
+                      value={editForm.price}
+                      onChange={handleEditChange}
+                      aria-describedby="chip-price-help"
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {editError && (
+                <p className="chip-edit-error" role="alert">
+                  {editError}
+                </p>
+              )}
+
+              <div className="chip-edit-actions">
+                <button type="button" className="chip-button chip-button-secondary" onClick={closeEditDialog} disabled={isSaving}>
+                  Cancelar
+                </button>
+                <button type="submit" className="chip-button chip-button-primary" disabled={isSaving}>
+                  {isSaving ? "Salvando..." : "Salvar alterações"}
+                </button>
+              </div>
+            </form>
+          </dialog>
+
+          <dialog
+            className="chip-delete-dialog"
+            ref={deleteDialogRef}
+            aria-labelledby="chip-delete-title"
+            aria-describedby="chip-delete-description"
+            onCancel={(event) => {
+              if (isDeleting) event.preventDefault();
+            }}>
+            <div className="chip-delete-content">
+              <span className="chip-delete-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5" />
+                </svg>
+              </span>
+              <div>
+                <p className="chip-eyebrow">Ação permanente</p>
+                <h1 id="chip-delete-title">Excluir chip?</h1>
+                <p id="chip-delete-description">
+                  O chip <strong>{chip.name}</strong> será excluído permanentemente. Esta ação não pode ser desfeita.
+                </p>
               </div>
             </div>
 
-            {editError && (
-              <p className="chip-edit-error" role="alert">
-                {editError}
-              </p>
+            {deleteError && (
+              <div className="chip-delete-error" role="alert">
+                <p>{deleteError}</p>
+                {deleteDependents.length > 0 && (
+                  <ul>
+                    {deleteDependents.map((dependent) => (
+                      <li key={`${dependent.type}-${dependent.id}`}>
+                        {dependent.name} ({dependent.type})
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             )}
 
-            <div className="chip-edit-actions">
-              <button type="button" className="chip-button chip-button-secondary" onClick={closeEditDialog} disabled={isSaving}>
+            <div className="chip-delete-actions">
+              <button type="button" className="chip-button chip-button-danger" onClick={handleDelete} disabled={isDeleting}>
+                {isDeleting ? "Excluindo..." : "Excluir chip"}
+              </button>
+              <button type="button" className="chip-button chip-button-secondary" onClick={closeDeleteDialog} disabled={isDeleting} autoFocus>
                 Cancelar
               </button>
-              <button type="submit" className="chip-button chip-button-primary" disabled={isSaving}>
-                {isSaving ? "Salvando..." : "Salvar alterações"}
-              </button>
             </div>
-          </form>
-        </dialog>
+          </dialog>
+        </>
       )}
 
       {saveMessage && <Toast message={saveMessage} duration={4000} type="success" onClose={() => setSaveMessage("")} />}

@@ -80,6 +80,7 @@
 }
 
 .chip-edit-button,
+.chip-delete-button,
 .chip-button {
   min-height: 3rem;
   padding: 0.5rem 0.875rem;
@@ -90,7 +91,8 @@
   cursor: pointer;
 }
 
-.chip-edit-button {
+.chip-edit-button,
+.chip-delete-button {
   min-height: 2rem;
   padding: 0.375rem 0.625rem;
   font-size: 0.75rem;
@@ -103,6 +105,17 @@
   color: #fff;
 }
 
+.chip-delete-button {
+  border: 1px solid #c9d6e5;
+  background: #fff;
+  color: #b42318;
+}
+
+.chip-delete-button:hover {
+  border-color: #f0b5b2;
+  background: #fff1f0;
+}
+
 .chip-edit-button:hover,
 .chip-button-primary:hover {
   border-color: #00746b;
@@ -110,6 +123,7 @@
 }
 
 .chip-edit-button:focus-visible,
+.chip-delete-button:focus-visible,
 .chip-button:focus-visible,
 .chip-dialog-close:focus-visible,
 .chip-form-field :is(input, textarea):focus-visible {
@@ -121,6 +135,17 @@
   border: 1px solid #c9d6e5;
   background: #fff;
   color: #40536e;
+}
+
+.chip-button-danger {
+  border: 1px solid #b42318;
+  background: #b42318;
+  color: #fff;
+}
+
+.chip-button-danger:hover {
+  border-color: #8c1d18;
+  background: #8c1d18;
 }
 
 .chip-button-secondary:hover {
@@ -183,14 +208,96 @@
   box-shadow: 0 1.5rem 4rem rgb(23 36 59 / 28%);
 }
 
-.chip-edit-dialog:modal {
+.chip-delete-dialog {
+  width: min(30rem, calc(100% - 2rem));
+  padding: 0;
+  border: 0;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #17243b;
+  box-shadow: 0 1.5rem 4rem rgb(23 36 59 / 28%);
+}
+
+.chip-edit-dialog:modal,
+.chip-delete-dialog:modal {
   overscroll-behavior: contain;
 }
 
-.chip-edit-dialog::backdrop {
+.chip-edit-dialog::backdrop,
+.chip-delete-dialog::backdrop {
   overflow: hidden;
   background: rgb(23 36 59 / 52%);
   overscroll-behavior: contain;
+}
+
+.chip-delete-content {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+
+.chip-delete-content h1 {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+.chip-delete-content p {
+  margin: 0;
+  color: #60728b;
+  line-height: 1.5;
+}
+
+.chip-delete-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: #fff1f0;
+  color: #b42318;
+}
+
+.chip-delete-icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.chip-delete-error {
+  margin: 0 1.5rem 1.5rem;
+  padding: 0.75rem;
+  border: 1px solid #f2b8b5;
+  border-radius: 0.375rem;
+  background: #fff1f0;
+  color: #8c1d18;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.chip-delete-error p {
+  margin: 0;
+}
+
+.chip-delete-error ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.chip-delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid #e8edf3;
+  background: #f7f9fc;
+}
+
+.chip-delete-actions .chip-button {
+  min-height: 2rem;
+  padding: 0.375rem 0.625rem;
+  font-size: 0.75rem;
 }
 
 .chip-edit-header {
@@ -353,7 +460,7 @@
 
   .chip-header-actions {
     width: 100%;
-    justify-content: space-between;
+    flex-wrap: wrap;
   }
 
   .chip-edit-fields {
