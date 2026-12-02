@@ -6,6 +6,27 @@ import "./Sidebar.css";
 
 const MAIN_NAV_ITEMS = [
   {
+    to: "/",
+    label: "Início",
+    icon: (
+      <svg
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  strokeWidth="1.8"
+  strokeLinecap="round"
+  strokeLinejoin="round"
+  width="20"
+  height="20"
+  aria-hidden="true"
+>
+  <path d="m3 10 9-7 9 7" />
+  <path d="M5 9v11h14V9" />
+  <path d="M9 20v-7h6v7" />
+</svg>
+    ),
+  },
+  {
     to: "/combos",
     label: "Combos",
     icon: (
