@@ -16,6 +16,13 @@ const createChip = async (request, response) => {
 
     return response.status(201).json({ success: true, message: "Chip criado com sucesso", result: chip });
   } catch (error) {
+    if (error?.code === 11000 && error.keyPattern?.code) {
+      return response.status(409).json({
+        success: false,
+        message: "Já existe um chip com este código",
+      });
+    }
+
     console.log(error);
     return response.status(500).json({ success: false, message: error.message });
   }
@@ -106,6 +113,13 @@ const editChip = async (request, response) => {
 
     return response.status(200).json({ success: true, message: "Chip editado", result: updatedChip });
   } catch (error) {
+    if (error?.code === 11000 && error.keyPattern?.code) {
+      return response.status(409).json({
+        success: false,
+        message: "Já existe um chip com este código",
+      });
+    }
+
     console.log(error);
     return response.status(500).json({ success: false, message: error.message });
   }

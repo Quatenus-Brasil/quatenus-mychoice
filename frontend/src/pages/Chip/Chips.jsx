@@ -9,7 +9,11 @@ const Chips = () => {
   const [chips, setChips] = useState([]);
   const [status, setStatus] = useState("loading");
   const [searchTerm, setSearchTerm] = useState("");
-  const filteredChips = useMemo(() => chips.filter((chip) => matchesSearch(chip, searchTerm, ["code", "name"])), [chips, searchTerm]);
+  const filteredChips = useMemo(
+    () =>
+      chips.filter((chip) => matchesSearch(chip, searchTerm, ["code", "name"])),
+    [chips, searchTerm],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -80,7 +84,9 @@ const Chips = () => {
               {filteredChips.length === 0 ? (
                 <tr>
                   <td className="chips-empty" colSpan={4}>
-                    {searchTerm.trim() ? "Nenhum chip corresponde à pesquisa." : "Nenhum chip encontrado."}
+                    {searchTerm.trim()
+                      ? "Nenhum chip corresponde à pesquisa."
+                      : "Nenhum chip encontrado."}
                   </td>
                 </tr>
               ) : (
@@ -93,10 +99,11 @@ const Chips = () => {
                     <td>{chip.desc || <span className="chips-no-description">N/A</span>}</td>
                     <td className="chips-actions">
                       <Link
-                        className="itens-details"
+                        className="chips-details"
                         to={`/chips/${encodeURIComponent(chip.code)}`}
                         state={{ chipId: chip._id, chipCode: chip.code }}
-                        aria-label={`Ver mais sobre ${chip.name}`}>
+                        aria-label={`Ver mais sobre ${chip.name}`}
+                      >
                         Ver mais
                       </Link>
                     </td>
