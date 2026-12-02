@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import SearchInput from "../../components/SearchInput";
 import api from "../../services/api";
 import { matchesSearch } from "../../utils/search";
@@ -8,11 +9,7 @@ const Chips = () => {
   const [chips, setChips] = useState([]);
   const [status, setStatus] = useState("loading");
   const [searchTerm, setSearchTerm] = useState("");
-  const filteredChips = useMemo(
-    () =>
-      chips.filter((chip) => matchesSearch(chip, searchTerm, ["code", "name"])),
-    [chips, searchTerm],
-  );
+  const filteredChips = useMemo(() => chips.filter((chip) => matchesSearch(chip, searchTerm, ["code", "name"])), [chips, searchTerm]);
 
   useEffect(() => {
     let cancelled = false;
@@ -83,9 +80,7 @@ const Chips = () => {
               {filteredChips.length === 0 ? (
                 <tr>
                   <td className="chips-empty" colSpan={4}>
-                    {searchTerm.trim()
-                      ? "Nenhum chip corresponde à pesquisa."
-                      : "Nenhum chip encontrado."}
+                    {searchTerm.trim() ? "Nenhum chip corresponde à pesquisa." : "Nenhum chip encontrado."}
                   </td>
                 </tr>
               ) : (
@@ -97,9 +92,13 @@ const Chips = () => {
                     <th scope="row">{chip.name}</th>
                     <td>{chip.desc || <span className="chips-no-description">N/A</span>}</td>
                     <td className="chips-actions">
-                      <button type="button" className="chips-details" disabled aria-label={`Ver mais sobre ${chip.name}`}>
+                      <Link
+                        className="itens-details"
+                        to={`/chips/${encodeURIComponent(chip.code)}`}
+                        state={{ chipId: chip._id, chipCode: chip.code }}
+                        aria-label={`Ver mais sobre ${chip.name}`}>
                         Ver mais
-                      </button>
+                      </Link>
                     </td>
                   </tr>
                 ))
