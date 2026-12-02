@@ -256,7 +256,7 @@ const Chip = () => {
     <main className="chip-page">
       <nav className="chip-breadcrumb" aria-label="Navegação estrutural">
         <Link className="chip-back-link" to="/chips">
-          chips
+          Chips
         </Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{chip.name}</span>
