@@ -7,6 +7,7 @@ import { AuthProvider } from "./contexts/AuthProvider";
 import Home from "./pages/Home";
 import Itens from "./pages/Itens";
 import Login from "./pages/Login";
+import Chips from "./pages/Chips";
 import { ACCESS } from "./config/permissions";
 
 function BomFamiliasRoute() {
@@ -37,7 +38,7 @@ function PrivateRoutes() {
               />
               <Route path="/acessorios" element={<SectionPlaceholder title="Acessórios" />} />
               <Route path="/dispositivos" element={<SectionPlaceholder title="Dispositivos" />} />
-              <Route path="/chips" element={<SectionPlaceholder title="Chips" />} />
+              <Route path="/chips" element={<Chips />} />
               <Route path="/itens" element={<Itens />} />
               <Route
                 path="/usuarios"
