@@ -77,7 +77,7 @@ const Itens = () => {
                 <th scope="col">Código</th>
                 <th scope="col">Nome do item</th>
                 <th scope="col">Descrição</th>
-                <th scope="col">Ações</th>
+                <th scope="col"></th>
               </tr>
             </thead>
             <tbody>
