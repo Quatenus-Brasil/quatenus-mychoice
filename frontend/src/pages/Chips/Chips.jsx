@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import SearchInput from "../components/SearchInput";
-import api from "../services/api";
-import { matchesSearch } from "../utils/search";
+import SearchInput from "../../components/SearchInput";
+import api from "../../services/api";
+import { matchesSearch } from "../../utils/search";
 import "./Chips.css";
 
 const Chips = () => {

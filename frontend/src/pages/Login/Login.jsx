@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
-import api from "../services/api";
+import api from "../../services/api";
 import orangeLogo from "../assets/logo-laranja.png";
 import slide1 from "../assets/slide1.webp";
 import slide2 from "../assets/slide2.webp";
