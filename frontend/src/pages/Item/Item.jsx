@@ -362,6 +362,7 @@ const Item = () => {
                       name="price"
                       type="text"
                       inputMode="decimal"
+                      placeholder="100,00"
                       value={editForm.price}
                       onChange={handleEditChange}
                       aria-describedby="item-price-help"

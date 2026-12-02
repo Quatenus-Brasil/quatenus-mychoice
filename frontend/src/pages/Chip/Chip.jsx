@@ -362,6 +362,7 @@ const Chip = () => {
                       name="price"
                       type="text"
                       inputMode="decimal"
+                      placeholder="100,00"
                       value={editForm.price}
                       onChange={handleEditChange}
                       aria-describedby="chip-price-help"
