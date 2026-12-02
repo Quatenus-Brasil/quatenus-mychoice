@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import Toast from "../../components/Toast";
 import SearchInput from "../../components/SearchInput";
 import api from "../../services/api";
 import { matchesSearch } from "../../utils/search";
@@ -9,6 +10,9 @@ const Itens = () => {
   const [itens, setItens] = useState([]);
   const [status, setStatus] = useState("loading");
   const [searchTerm, setSearchTerm] = useState("");
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [toastMessage, setToastMessage] = useState(location.state?.toast ?? "");
   const filteredItens = useMemo(
     () =>
       itens.filter((item) => matchesSearch(item, searchTerm, ["code", "name"])),
@@ -37,6 +41,11 @@ const Itens = () => {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (!location.state?.toast) return;
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location.pathname, location.state, navigate]);
 
   return (
     <main className="itens-page">
@@ -113,6 +122,14 @@ const Itens = () => {
             </tbody>
           </table>
         </div>
+      )}
+      {toastMessage && (
+        <Toast
+          message={toastMessage}
+          duration={4000}
+          type="success"
+          onClose={() => setToastMessage("")}
+        />
       )}
     </main>
   );

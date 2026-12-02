@@ -45,6 +45,7 @@ const Item = () => {
   const navigate = useNavigate();
   const { can } = useAuth();
   const editDialogRef = useRef(null);
+  const deleteDialogRef = useRef(null);
   const [item, setItem] = useState(null);
   const [status, setStatus] = useState("loading");
   const [notFound, setNotFound] = useState(false);
@@ -57,6 +58,9 @@ const Item = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [editError, setEditError] = useState("");
   const [saveMessage, setSaveMessage] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const [deleteDependents, setDeleteDependents] = useState([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -188,6 +192,44 @@ const Item = () => {
     }
   };
 
+  const openDeleteDialog = () => {
+    setDeleteError("");
+    setDeleteDependents([]);
+    deleteDialogRef.current?.showModal();
+  };
+
+  const closeDeleteDialog = () => {
+    if (!isDeleting) deleteDialogRef.current?.close();
+  };
+
+  const handleDelete = async () => {
+    setIsDeleting(true);
+    setDeleteError("");
+    setDeleteDependents([]);
+
+    try {
+      const { data } = await api.delete(`/item/${item._id}`);
+
+      if (!data.success) {
+        throw new Error(data.message || "Não foi possível excluir o item");
+      }
+
+      deleteDialogRef.current?.close();
+      navigate("/itens", {
+        replace: true,
+        state: { toast: `Item "${item.name}" excluído com sucesso.` },
+      });
+    } catch (error) {
+      const response = error.response?.data;
+      setDeleteDependents(Array.isArray(response?.result) ? response.result : []);
+      setDeleteError(
+        response?.message || error.message || "Não foi possível excluir o item.",
+      );
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   if (status === "loading") {
     return (
       <main className="item-page">
@@ -229,9 +271,14 @@ const Item = () => {
           <div className="item-header-actions">
             <span className="item-code">{item.code}</span>
             {can(ACCESS.write) && (
-              <button type="button" className="item-edit-button" onClick={openEditDialog}>
-                Editar item
-              </button>
+              <>
+                <button type="button" className="item-edit-button" onClick={openEditDialog}>
+                  Editar item
+                </button>
+                <button type="button" className="item-delete-button" onClick={openDeleteDialog}>
+                  Excluir
+                </button>
+              </>
             )}
           </div>
         </header>
@@ -259,86 +306,136 @@ const Item = () => {
       </article>
 
       {can(ACCESS.write) && (
-        <dialog
-          className="item-edit-dialog"
-          ref={editDialogRef}
-          aria-labelledby="item-edit-title"
-          onCancel={(event) => {
-            if (isSaving) event.preventDefault();
-          }}>
-          <form onSubmit={handleEditSubmit} aria-labelledby="item-edit-title">
-            <header className="item-edit-header">
-              <div>
-                <p className="item-eyebrow">Edição de item</p>
-                <h1 id="item-edit-title">Editar {item.name}</h1>
-              </div>
-              <button type="button" className="item-dialog-close" onClick={closeEditDialog} disabled={isSaving} aria-label="Cancelar edição">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                  <path d="m6 6 12 12M18 6 6 18" />
-                </svg>
-              </button>
-            </header>
+        <>
+          <dialog
+            className="item-edit-dialog"
+            ref={editDialogRef}
+            aria-labelledby="item-edit-title"
+            onCancel={(event) => {
+              if (isSaving) event.preventDefault();
+            }}>
+            <form onSubmit={handleEditSubmit} aria-labelledby="item-edit-title">
+              <header className="item-edit-header">
+                <div>
+                  <p className="item-eyebrow">Edição de item</p>
+                  <h1 id="item-edit-title">Editar {item.name}</h1>
+                </div>
+                <button type="button" className="item-dialog-close" onClick={closeEditDialog} disabled={isSaving} aria-label="Cancelar edição">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <path d="m6 6 12 12M18 6 6 18" />
+                  </svg>
+                </button>
+              </header>
 
-            <div className="item-edit-fields">
-              <div className="item-form-field">
-                <label htmlFor="item-name">Nome</label>
-                <input id="item-name" name="name" type="text" value={editForm.name} onChange={handleEditChange} required autoFocus />
-              </div>
+              <div className="item-edit-fields">
+                <div className="item-form-field">
+                  <label htmlFor="item-name">Nome</label>
+                  <input id="item-name" name="name" type="text" value={editForm.name} onChange={handleEditChange} required autoFocus />
+                </div>
 
-              <div className="item-form-field">
-                <label htmlFor="item-code">Código</label>
-                <input
-                  id="item-code"
-                  name="code"
-                  type="text"
-                  value={editForm.code}
-                  onChange={handleEditChange}
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck="false"
-                  required
-                />
-              </div>
-
-              <div className="item-form-field item-form-field-wide">
-                <label htmlFor="item-description">Descrição</label>
-                <textarea id="item-description" name="desc" value={editForm.desc} onChange={handleEditChange} rows={4} required />
-              </div>
-
-              <div className="item-form-field item-form-field-wide">
-                <label htmlFor="item-price">Preço</label>
-                <div className="item-price-input">
-                  <span aria-hidden="true">R$</span>
+                <div className="item-form-field">
+                  <label htmlFor="item-code">Código</label>
                   <input
-                    id="item-price"
-                    name="price"
+                    id="item-code"
+                    name="code"
                     type="text"
-                    inputMode="decimal"
-                    value={editForm.price}
+                    value={editForm.code}
                     onChange={handleEditChange}
-                    aria-describedby="item-price-help"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck="false"
                     required
                   />
                 </div>
+
+                <div className="item-form-field item-form-field-wide">
+                  <label htmlFor="item-description">Descrição</label>
+                  <textarea id="item-description" name="desc" value={editForm.desc} onChange={handleEditChange} rows={4} required />
+                </div>
+
+                <div className="item-form-field item-form-field-wide">
+                  <label htmlFor="item-price">Preço</label>
+                  <div className="item-price-input">
+                    <span aria-hidden="true">R$</span>
+                    <input
+                      id="item-price"
+                      name="price"
+                      type="text"
+                      inputMode="decimal"
+                      value={editForm.price}
+                      onChange={handleEditChange}
+                      aria-describedby="item-price-help"
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {editError && (
+                <p className="item-edit-error" role="alert">
+                  {editError}
+                </p>
+              )}
+
+              <div className="item-edit-actions">
+                <button type="button" className="item-button item-button-secondary" onClick={closeEditDialog} disabled={isSaving}>
+                  Cancelar
+                </button>
+                <button type="submit" className="item-button item-button-primary" disabled={isSaving}>
+                  {isSaving ? "Salvando..." : "Salvar alterações"}
+                </button>
+              </div>
+            </form>
+          </dialog>
+
+          <dialog
+            className="item-delete-dialog"
+            ref={deleteDialogRef}
+            aria-labelledby="item-delete-title"
+            aria-describedby="item-delete-description"
+            onCancel={(event) => {
+              if (isDeleting) event.preventDefault();
+            }}>
+            <div className="item-delete-content">
+              <span className="item-delete-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5" />
+                </svg>
+              </span>
+              <div>
+                <p className="item-eyebrow">Ação permanente</p>
+                <h1 id="item-delete-title">Excluir item?</h1>
+                <p id="item-delete-description">
+                  O item <strong>{item.name}</strong> será excluído permanentemente. Esta ação não pode ser desfeita.
+                </p>
               </div>
             </div>
 
-            {editError && (
-              <p className="item-edit-error" role="alert">
-                {editError}
-              </p>
+            {deleteError && (
+              <div className="item-delete-error" role="alert">
+                <p>{deleteError}</p>
+                {deleteDependents.length > 0 && (
+                  <ul>
+                    {deleteDependents.map((dependent) => (
+                      <li key={`${dependent.type}-${dependent.id}`}>
+                        {dependent.name} ({dependent.type})
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             )}
 
-            <div className="item-edit-actions">
-              <button type="button" className="item-button item-button-secondary" onClick={closeEditDialog} disabled={isSaving}>
+            <div className="item-delete-actions">
+              <button type="button" className="item-button item-button-danger" onClick={handleDelete} disabled={isDeleting}>
+                {isDeleting ? "Excluindo..." : "Excluir item"}
+              </button>
+              <button type="button" className="item-button item-button-secondary" onClick={closeDeleteDialog} disabled={isDeleting} autoFocus>
                 Cancelar
               </button>
-              <button type="submit" className="item-button item-button-primary" disabled={isSaving}>
-                {isSaving ? "Salvando..." : "Salvar alterações"}
-              </button>
             </div>
-          </form>
-        </dialog>
+          </dialog>
+        </>
       )}
 
       {saveMessage && <Toast message={saveMessage} duration={4000} type="success" onClose={() => setSaveMessage("")} />}
