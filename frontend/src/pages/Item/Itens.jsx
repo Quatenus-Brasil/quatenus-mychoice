@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import SearchInput from "../../components/SearchInput";
 import api from "../../services/api";
 import { matchesSearch } from "../../utils/search";
@@ -97,9 +98,14 @@ const Itens = () => {
                     <th scope="row">{item.name}</th>
                     <td>{item.desc || <span className="itens-no-description">N/A</span>}</td>
                     <td className="itens-actions">
-                      <button type="button" className="itens-details" disabled aria-label={`Ver mais sobre ${item.name}`}>
+                      <Link
+                        className="itens-details"
+                        to={`/itens/${encodeURIComponent(item.code)}`}
+                        state={{ itemId: item._id, itemCode: item.code }}
+                        aria-label={`Ver mais sobre ${item.name}`}
+                      >
                         Ver mais
-                      </button>
+                      </Link>
                     </td>
                   </tr>
                 ))

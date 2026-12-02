@@ -119,6 +119,9 @@
 }
 
 .itens-details {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 1.75rem;
   padding: 0.25rem 0.625rem;
   border: 0;
@@ -128,7 +131,17 @@
   font: inherit;
   font-size: 0.75rem;
   font-weight: 700;
+  text-decoration: none;
   white-space: nowrap;
+}
+
+.itens-details:hover {
+  background: #00746b;
+}
+
+.itens-details:focus-visible {
+  outline: 3px solid #17243b;
+  outline-offset: 3px;
 }
 
 .itens-empty,

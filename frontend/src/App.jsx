@@ -5,9 +5,10 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Sidebar from "./components/Sidebar";
 import { AuthProvider } from "./contexts/AuthProvider";
 import Home from "./pages/Home";
-import Itens from "./pages/Itens";
-import Login from "./pages/Login";
-import Chips from "./pages/Chips";
+import Chips from "./pages/Chip/Chips";
+import Item from "./pages/Item/Item";
+import Itens from "./pages/Item/Itens";
+import Login from "./pages/Login/Login";
 import { ACCESS } from "./config/permissions";
 
 function BomFamiliasRoute() {
@@ -40,6 +41,7 @@ function PrivateRoutes() {
               <Route path="/dispositivos" element={<SectionPlaceholder title="Dispositivos" />} />
               <Route path="/chips" element={<Chips />} />
               <Route path="/itens" element={<Itens />} />
+              <Route path="/itens/:code" element={<Item />} />
               <Route
                 path="/usuarios"
                 element={
