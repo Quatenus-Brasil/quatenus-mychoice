@@ -1,10 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import SearchInput from "../components/SearchInput";
 import api from "../services/api";
+import { matchesSearch } from "../utils/search";
 import "./Itens.css";
 
 const Itens = () => {
   const [itens, setItens] = useState([]);
   const [status, setStatus] = useState("loading");
+  const [searchTerm, setSearchTerm] = useState("");
+  const filteredItens = useMemo(
+    () =>
+      itens.filter((item) => matchesSearch(item, searchTerm, ["code", "name"])),
+    [itens, searchTerm],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -37,20 +45,21 @@ const Itens = () => {
       </header>
 
       <div className="itens-toolbar">
-        <div className="itens-search">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" />
-            <path d="m16 16 4 4" />
-          </svg>
-          <input type="search" aria-label="Pesquise por código ou nome" placeholder="Pesquise por código ou nome..." disabled />
-        </div>
-        <button type="button" className="itens-reload" disabled>
+        <SearchInput
+          value={searchTerm}
+          onChange={setSearchTerm}
+          label="Pesquisar itens por código ou nome"
+          placeholder="Pesquise por código ou nome..."
+          name="item-search"
+          disabled={status !== "ready"}
+        />
+        {/* <button type="button" className="itens-reload" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M20 7v5h-5M4 17v-5h5" />
             <path d="M5.5 9a7 7 0 0 1 11.6-2L20 12M4 12l2.9 5a7 7 0 0 0 11.6-2" />
           </svg>
           Recarregar
-        </button>
+        </button> */}
       </div>
 
       {status === "loading" && <p className="itens-message">Carregando itens...</p>}
@@ -71,14 +80,16 @@ const Itens = () => {
               </tr>
             </thead>
             <tbody>
-              {itens.length === 0 ? (
+              {filteredItens.length === 0 ? (
                 <tr>
                   <td className="itens-empty" colSpan={4}>
-                    Nenhum item encontrado.
+                    {searchTerm.trim()
+                      ? "Nenhum item corresponde à pesquisa."
+                      : "Nenhum item encontrado."}
                   </td>
                 </tr>
               ) : (
-                itens.map((item) => (
+                filteredItens.map((item) => (
                   <tr key={item._id}>
                     <td>
                       <span className="itens-code">{item.code}</span>

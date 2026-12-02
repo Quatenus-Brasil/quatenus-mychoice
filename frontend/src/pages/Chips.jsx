@@ -1,10 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import SearchInput from "../components/SearchInput";
 import api from "../services/api";
+import { matchesSearch } from "../utils/search";
 import "./Chips.css";
 
 const Chips = () => {
   const [chips, setChips] = useState([]);
   const [status, setStatus] = useState("loading");
+  const [searchTerm, setSearchTerm] = useState("");
+  const filteredChips = useMemo(
+    () =>
+      chips.filter((chip) => matchesSearch(chip, searchTerm, ["code", "name"])),
+    [chips, searchTerm],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -37,20 +45,21 @@ const Chips = () => {
       </header>
 
       <div className="chips-toolbar">
-        <div className="chips-search">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" />
-            <path d="m16 16 4 4" />
-          </svg>
-          <input type="search" aria-label="Pesquise por código ou nome" placeholder="Pesquise por código ou nome..." disabled />
-        </div>
-        <button type="button" className="chips-reload" disabled>
+        <SearchInput
+          value={searchTerm}
+          onChange={setSearchTerm}
+          label="Pesquisar chips por código ou nome"
+          placeholder="Pesquise por código ou nome..."
+          name="chip-search"
+          disabled={status !== "ready"}
+        />
+        {/* <button type="button" className="chips-reload" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M20 7v5h-5M4 17v-5h5" />
             <path d="M5.5 9a7 7 0 0 1 11.6-2L20 12M4 12l2.9 5a7 7 0 0 0 11.6-2" />
           </svg>
           Recarregar
-        </button>
+        </button> */}
       </div>
 
       {status === "loading" && <p className="chips-message">Carregando chips...</p>}
@@ -71,14 +80,16 @@ const Chips = () => {
               </tr>
             </thead>
             <tbody>
-              {chips.length === 0 ? (
+              {filteredChips.length === 0 ? (
                 <tr>
                   <td className="chips-empty" colSpan={4}>
-                    Nenhum chip encontrado.
+                    {searchTerm.trim()
+                      ? "Nenhum chip corresponde à pesquisa."
+                      : "Nenhum chip encontrado."}
                   </td>
                 </tr>
               ) : (
-                chips.map((chip) => (
+                filteredChips.map((chip) => (
                   <tr key={chip._id}>
                     <td>
                       <span className="chips-code">{chip.code}</span>
