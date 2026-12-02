@@ -1,5 +1,8 @@
-import { useEffect, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import Toast from "../../components/Toast";
+import { ACCESS } from "../../config/permissions";
+import { useAuth } from "../../contexts/authContext";
 import api from "../../services/api";
 import "./Item.css";
 
@@ -23,12 +26,37 @@ const formatAuditDate = (value) => {
   return `${auditDateFormatter.format(date)} às ${auditTimeFormatter.format(date)}`;
 };
 
+const formatPriceForInput = (price) => (price / 100).toFixed(2).replace(".", ",");
+
+const parsePriceInCents = (price) => {
+  const normalizedPrice = price.trim();
+
+  if (!/^\d+(?:[.,]\d{1,2})?$/.test(normalizedPrice)) {
+    return null;
+  }
+
+  const value = Number(normalizedPrice.replace(",", "."));
+  return Number.isFinite(value) && value >= 0 ? Math.round(value * 100) : null;
+};
+
 const Item = () => {
   const { code } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
+  const { can } = useAuth();
+  const editDialogRef = useRef(null);
   const [item, setItem] = useState(null);
   const [status, setStatus] = useState("loading");
   const [notFound, setNotFound] = useState(false);
+  const [editForm, setEditForm] = useState({
+    name: "",
+    code: "",
+    desc: "",
+    price: "",
+  });
+  const [isSaving, setIsSaving] = useState(false);
+  const [editError, setEditError] = useState("");
+  const [saveMessage, setSaveMessage] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -87,6 +115,79 @@ const Item = () => {
     };
   }, [code, location.state]);
 
+  const openEditDialog = () => {
+    setEditForm({
+      name: item.name,
+      code: item.code,
+      desc: item.desc,
+      price: formatPriceForInput(item.price),
+    });
+    setEditError("");
+    setSaveMessage("");
+    editDialogRef.current?.showModal();
+  };
+
+  const closeEditDialog = () => {
+    if (isSaving) return;
+    editDialogRef.current?.close();
+  };
+
+  const handleEditChange = (event) => {
+    const { name, value } = event.target;
+    setEditForm((current) => ({ ...current, [name]: value }));
+    setEditError("");
+  };
+
+  const handleEditSubmit = async (event) => {
+    event.preventDefault();
+
+    const price = parsePriceInCents(editForm.price);
+
+    if (price === null) {
+      setEditError("Informe um preço válido com no máximo duas casas decimais.");
+      return;
+    }
+
+    setIsSaving(true);
+    setEditError("");
+
+    try {
+      const { data } = await api.patch(`/item/${item._id}`, {
+        name: editForm.name.trim(),
+        code: editForm.code.trim(),
+        desc: editForm.desc.trim(),
+        price,
+      });
+
+      if (!data.success) {
+        throw new Error(data.message || "Não foi possível editar o item");
+      }
+
+      const { data: refreshedData } = await api.get(`/item/${item._id}`);
+
+      if (!refreshedData.success || !refreshedData.result) {
+        throw new Error("Não foi possível recarregar o item editado");
+      }
+
+      const refreshedItem = refreshedData.result;
+      setItem(refreshedItem);
+      document.title = `${refreshedItem.name} | Quatenus MyChoice`;
+      setSaveMessage("Item atualizado com sucesso.");
+      editDialogRef.current?.close();
+
+      if (refreshedItem.code !== code) {
+        navigate(`/itens/${encodeURIComponent(refreshedItem.code)}`, {
+          replace: true,
+          state: { itemId: refreshedItem._id, itemCode: refreshedItem.code },
+        });
+      }
+    } catch (error) {
+      setEditError(error.response?.data?.message || error.message || "Não foi possível editar o item.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   if (status === "loading") {
     return (
       <main className="item-page">
@@ -100,12 +201,10 @@ const Item = () => {
       <main className="item-page">
         <div className="item-message item-error" role="alert">
           <h1>{notFound ? "Item não encontrado" : "Não foi possível carregar o item"}</h1>
-          <p>
-            {notFound
-              ? `Não existe um item com o código ${code}.`
-              : "Tente novamente em alguns instantes."}
-          </p>
-          <Link className="item-back-link" to="/itens">Voltar para itens</Link>
+          <p>{notFound ? `Não existe um item com o código ${code}.` : "Tente novamente em alguns instantes."}</p>
+          <Link className="item-back-link" to="/itens">
+            Voltar para itens
+          </Link>
         </div>
       </main>
     );
@@ -127,7 +226,14 @@ const Item = () => {
             <p className="item-eyebrow">Detalhes do item</p>
             <h1>{item.name}</h1>
           </div>
-          <span className="item-code">{item.code}</span>
+          <div className="item-header-actions">
+            <span className="item-code">{item.code}</span>
+            {can(ACCESS.write) && (
+              <button type="button" className="item-edit-button" onClick={openEditDialog}>
+                Editar item
+              </button>
+            )}
+          </div>
         </header>
 
         <dl className="item-details">
@@ -145,14 +251,97 @@ const Item = () => {
         </dl>
 
         <footer className="item-audit">
-          Criado por <strong>{item.createdBy?.name || "N/A"}</strong> em{" "}
-          {formatAuditDate(item.createdAt)}
+          Criado por <strong>{item.createdBy?.name || "N/A"}</strong> em {formatAuditDate(item.createdAt)}
           <span aria-hidden="true"> — </span>
           <span className="item-audit-divider">Atualizado por </span>
-          <strong>{item.updatedBy?.name || "N/A"}</strong> em{" "}
-          {formatAuditDate(item.updatedAt)}
+          <strong>{item.updatedBy?.name || "N/A"}</strong> em {formatAuditDate(item.updatedAt)}
         </footer>
       </article>
+
+      {can(ACCESS.write) && (
+        <dialog
+          className="item-edit-dialog"
+          ref={editDialogRef}
+          aria-labelledby="item-edit-title"
+          onCancel={(event) => {
+            if (isSaving) event.preventDefault();
+          }}>
+          <form onSubmit={handleEditSubmit} aria-labelledby="item-edit-title">
+            <header className="item-edit-header">
+              <div>
+                <p className="item-eyebrow">Edição de item</p>
+                <h1 id="item-edit-title">Editar {item.name}</h1>
+              </div>
+              <button type="button" className="item-dialog-close" onClick={closeEditDialog} disabled={isSaving} aria-label="Cancelar edição">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <path d="m6 6 12 12M18 6 6 18" />
+                </svg>
+              </button>
+            </header>
+
+            <div className="item-edit-fields">
+              <div className="item-form-field">
+                <label htmlFor="item-name">Nome</label>
+                <input id="item-name" name="name" type="text" value={editForm.name} onChange={handleEditChange} required autoFocus />
+              </div>
+
+              <div className="item-form-field">
+                <label htmlFor="item-code">Código</label>
+                <input
+                  id="item-code"
+                  name="code"
+                  type="text"
+                  value={editForm.code}
+                  onChange={handleEditChange}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck="false"
+                  required
+                />
+              </div>
+
+              <div className="item-form-field item-form-field-wide">
+                <label htmlFor="item-description">Descrição</label>
+                <textarea id="item-description" name="desc" value={editForm.desc} onChange={handleEditChange} rows={4} required />
+              </div>
+
+              <div className="item-form-field item-form-field-wide">
+                <label htmlFor="item-price">Preço</label>
+                <div className="item-price-input">
+                  <span aria-hidden="true">R$</span>
+                  <input
+                    id="item-price"
+                    name="price"
+                    type="text"
+                    inputMode="decimal"
+                    value={editForm.price}
+                    onChange={handleEditChange}
+                    aria-describedby="item-price-help"
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+
+            {editError && (
+              <p className="item-edit-error" role="alert">
+                {editError}
+              </p>
+            )}
+
+            <div className="item-edit-actions">
+              <button type="button" className="item-button item-button-secondary" onClick={closeEditDialog} disabled={isSaving}>
+                Cancelar
+              </button>
+              <button type="submit" className="item-button item-button-primary" disabled={isSaving}>
+                {isSaving ? "Salvando..." : "Salvar alterações"}
+              </button>
+            </div>
+          </form>
+        </dialog>
+      )}
+
+      {saveMessage && <Toast message={saveMessage} duration={4000} type="success" onClose={() => setSaveMessage("")} />}
     </main>
   );
 };

@@ -16,6 +16,13 @@ const createItem = async (request, response) => {
 
     return response.status(201).json({ success: true, message: "Item criado com sucesso", result: item });
   } catch (error) {
+    if (error?.code === 11000 && error.keyPattern?.code) {
+      return response.status(409).json({
+        success: false,
+        message: "Já existe um item com este código",
+      });
+    }
+
     console.log(error);
     return response.status(500).json({ success: false, message: error.message });
   }
@@ -106,6 +113,13 @@ const editItem = async (request, response) => {
 
     return response.status(200).json({ success: true, message: "Item editado", result: updatedItem });
   } catch (error) {
+    if (error?.code === 11000 && error.keyPattern?.code) {
+      return response.status(409).json({
+        success: false,
+        message: "Já existe um item com este código",
+      });
+    }
+
     console.log(error);
     return response.status(500).json({ success: false, message: error.message });
   }
