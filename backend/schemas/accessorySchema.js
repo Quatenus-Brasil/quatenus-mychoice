@@ -9,7 +9,7 @@ const createAccessorySchema = z
     observation: z.string("Observação precisa ser uma String").trim().nullable(),
     items: z.array(
       z.object({
-        amount: z.coerce.number("Quantidade precisa ser um número").positive("Quantidade deve ser maior que zero").min(1, "Quantidade é obrigatória"),
+        amount: z.coerce.number("Quantidade precisa ser um número").positive("Quantidade deve ser maior que zero"),
         unit: z.enum(["un", "cm", "m", "kit", "sv"], "Unidade inválida"),
         item: z.string("Item precisa ser uma String").trim().min(1, "Item é obrigatório"),
       }),
