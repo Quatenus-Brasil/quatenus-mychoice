@@ -4,7 +4,7 @@ import AuthGate from "./components/AuthGate";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Sidebar from "./components/Sidebar";
 import { AuthProvider } from "./contexts/AuthProvider";
-import Home from "./pages/Home";
+import Home from "./pages/Home/Home";
 import Chip from "./pages/Chip/Chip";
 import Chips from "./pages/Chip/Chips";
 import Item from "./pages/Item/Item";

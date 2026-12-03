@@ -1,0 +1,141 @@
+.home-page,
+.home-page * {
+  box-sizing: border-box;
+}
+
+.home-page {
+  padding: 2rem;
+  color: #17243b;
+}
+
+.home-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 36rem;
+  margin: 2rem auto 0;
+  padding: 2rem 1.5rem 3rem;
+  border: 1px dashed #c9d6e5;
+  border-radius: 0.75rem;
+  background: #fff;
+  text-align: center;
+}
+
+.home-empty h1 {
+  margin: 0.5rem 0 0;
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.home-empty p {
+  margin: 0;
+  color: #60728b;
+  font-size: 0.875rem;
+}
+
+/* Cena */
+.home-tumbleweed-scene {
+  display: block;
+  width: min(100%, 30rem);
+  height: auto;
+  overflow: hidden;
+}
+
+.home-ground-dune {
+  fill: #f0f4f8;
+}
+
+.home-ground-line {
+  fill: none;
+  stroke: #c9d6e5;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.home-pebbles ellipse {
+  fill: #c9d6e5;
+}
+
+/* Planta rolante */
+.home-tw-body {
+  fill: none;
+  stroke: #f36e21;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.home-tw-shadow {
+  fill: #17243b;
+  opacity: 0.1;
+}
+
+.home-tw-travel {
+  animation: home-tw-travel 9s linear infinite;
+}
+
+.home-tw-bounce {
+  animation: home-tw-bounce 1.5s infinite;
+}
+
+.home-tw-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: home-tw-spin 9s linear infinite;
+}
+
+/* 600 unidades de percurso / circunferência (~188) ≈ 3,18 voltas */
+@keyframes home-tw-travel {
+  from {
+    transform: translateX(-60px);
+  }
+  to {
+    transform: translateX(540px);
+  }
+}
+
+@keyframes home-tw-spin {
+  to {
+    transform: rotate(1146deg);
+  }
+}
+
+@keyframes home-tw-bounce {
+  0%,
+  100% {
+    transform: translateY(136px);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  50% {
+    transform: translateY(122px);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+}
+
+@media (max-width: 600px) {
+  .home-page {
+    padding: 1rem;
+  }
+
+  .home-empty h1 {
+    font-size: 1.5rem;
+  }
+}
+
+/* Sem movimento: planta parada no centro da cena */
+@media (prefers-reduced-motion: reduce) {
+  .home-tw-travel,
+  .home-tw-bounce,
+  .home-tw-spin {
+    animation: none;
+  }
+
+  .home-tw-travel {
+    transform: translateX(240px);
+  }
+
+  .home-tw-bounce {
+    transform: translateY(136px);
+  }
+}
