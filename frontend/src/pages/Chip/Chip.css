@@ -179,6 +179,7 @@
 
 .chip-details dd {
   margin: 0;
+  white-space: pre-wrap;
   color: #263b55;
   line-height: 1.5;
 }
