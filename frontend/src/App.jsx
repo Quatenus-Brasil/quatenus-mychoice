@@ -10,6 +10,8 @@ import Chips from "./pages/Chip/Chips";
 import Item from "./pages/Item/Item";
 import Itens from "./pages/Item/Itens";
 import Login from "./pages/Login/Login";
+import Devices from "./pages/Device/Devices";
+import Device from "./pages/Device/Device";
 import { ACCESS } from "./config/permissions";
 
 function BomFamiliasRoute() {
@@ -39,7 +41,8 @@ function PrivateRoutes() {
                 }
               />
               <Route path="/acessorios" element={<SectionPlaceholder title="Acessórios" />} />
-              <Route path="/dispositivos" element={<SectionPlaceholder title="Dispositivos" />} />
+              <Route path="/dispositivos" element={<Devices />} />
+              <Route path="/dispositivos/:code" element={<Device />} />
               <Route path="/chips" element={<Chips />} />
               <Route path="/chips/:code" element={<Chip />} />
               <Route path="/itens" element={<Itens />} />
