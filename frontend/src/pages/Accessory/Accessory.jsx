@@ -121,7 +121,7 @@ const Accessory = () => {
         if (!cancelled) {
           setAccessory(data.result);
           setStatus("ready");
-          document.title = `${data.result.name} | Quatenus MyChoice`;
+          // document.title = `${data.result.name} | Quatenus MyChoice`;
         }
       } catch (error) {
         if (!cancelled) {
@@ -302,7 +302,7 @@ const Accessory = () => {
 
       const refreshedAccessory = refreshedData.result;
       setAccessory(refreshedAccessory);
-      document.title = `${refreshedAccessory.name} | Quatenus MyChoice`;
+      // document.title = `${refreshedAccessory.name} | Quatenus MyChoice`;
       setSaveMessage("Acessório atualizado com sucesso.");
       editDialogRef.current?.close();
 

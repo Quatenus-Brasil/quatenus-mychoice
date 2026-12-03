@@ -89,7 +89,7 @@ const Device = () => {
         if (!cancelled) {
           setDevice(data.result);
           setStatus("ready");
-          document.title = `${data.result.name} | Quatenus MyChoice`;
+          // document.title = `${data.result.name} | Quatenus MyChoice`;
         }
       } catch (error) {
         if (!cancelled) {
@@ -234,7 +234,7 @@ const Device = () => {
 
       const refreshedDevice = refreshedData.result;
       setDevice(refreshedDevice);
-      document.title = `${refreshedDevice.name} | Quatenus MyChoice`;
+      // document.title = `${refreshedDevice.name} | Quatenus MyChoice`;
       setSaveMessage("Dispositivo atualizado com sucesso.");
       editDialogRef.current?.close();
 

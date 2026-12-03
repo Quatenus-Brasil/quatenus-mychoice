@@ -102,7 +102,7 @@ const Item = () => {
         if (!cancelled) {
           setItem(data.result);
           setStatus("ready");
-          document.title = `${data.result.name} | Quatenus MyChoice`;
+          // document.title = `${data.result.name} | Quatenus MyChoice`;
         }
       } catch (error) {
         if (!cancelled) {
@@ -175,7 +175,7 @@ const Item = () => {
 
       const refreshedItem = refreshedData.result;
       setItem(refreshedItem);
-      document.title = `${refreshedItem.name} | Quatenus MyChoice`;
+      // document.title = `${refreshedItem.name} | Quatenus MyChoice`;
       setSaveMessage("Item atualizado com sucesso.");
       editDialogRef.current?.close();
 

@@ -102,7 +102,7 @@ const Chip = () => {
         if (!cancelled) {
           setChip(data.result);
           setStatus("ready");
-          document.title = `${data.result.name} | Quatenus MyChoice`;
+          // document.title = `${data.result.name} | Quatenus MyChoice`;
         }
       } catch (error) {
         if (!cancelled) {
@@ -175,7 +175,7 @@ const Chip = () => {
 
       const refreshedChip = refreshedData.result;
       setChip(refreshedChip);
-      document.title = `${refreshedChip.name} | Quatenus MyChoice`;
+      // document.title = `${refreshedChip.name} | Quatenus MyChoice`;
       setSaveMessage("Chip atualizado com sucesso.");
       editDialogRef.current?.close();
 
