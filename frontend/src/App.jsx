@@ -14,10 +14,12 @@ import Devices from "./pages/Device/Devices";
 import Device from "./pages/Device/Device";
 import Accessories from "./pages/Accessory/Accessories";
 import Accessory from "./pages/Accessory/Accessory";
+import FamiliesBom from "./pages/FamilyBom/FamiliesBom";
+import FamilyBom from "./pages/FamilyBom/FamilyBom";
 import { ACCESS } from "./config/permissions";
 
-function BomFamiliasRoute() {
-  return <SectionPlaceholder title="B.O.M das Famílias" />;
+function FamiliesBomRoute() {
+  return <FamiliesBom />;
 }
 
 function PrivateRoutes() {
@@ -38,7 +40,15 @@ function PrivateRoutes() {
                 path="/bom-familias"
                 element={
                   <ProtectedRoute access={ACCESS.bom}>
-                    <BomFamiliasRoute />
+                    <FamiliesBomRoute />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/bom-familias/:code"
+                element={
+                  <ProtectedRoute access={ACCESS.bom}>
+                    <FamilyBom />
                   </ProtectedRoute>
                 }
               />

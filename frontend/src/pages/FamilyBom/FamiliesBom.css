@@ -1,0 +1,448 @@
+.families-bom-page,
+.families-bom-page * {
+  box-sizing: border-box;
+}
+
+.families-bom-page {
+  padding: 2rem;
+  color: #17243b;
+}
+
+.families-bom-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.families-bom-header h1 {
+  margin: 0;
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.families-bom-header p {
+  margin: 0.25rem 0 0;
+  color: #60728b;
+  font-size: 0.875rem;
+}
+
+.families-bom-create-button {
+  min-block-size: 2rem;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid #008c80;
+  border-radius: 0.375rem;
+  background: #008c80;
+  color: #fff;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.families-bom-create-button:hover {
+  border-color: #00746b;
+  background: #00746b;
+}
+
+.families-bom-create-button:focus-visible {
+  outline: 3px solid #17243b;
+  outline-offset: 2px;
+}
+
+.families-bom-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid #d8e1eb;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 2px 4px rgb(23 36 59 / 5%);
+}
+
+.families-bom-filter-button,
+.families-bom-filter-clear,
+.families-bom-filter-done {
+  border-radius: 0.375rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.families-bom-filter-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-block-size: 2.5rem;
+  margin-inline-start: auto;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #c9d6e5;
+  background: #fff;
+  color: #263b55;
+  font-size: 0.875rem;
+}
+
+.families-bom-filter-button:hover {
+  background: #f7f9fc;
+}
+
+.families-bom-filter-button svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.families-bom-filter-button:disabled,
+.families-bom-filter-clear:disabled,
+.families-bom-filter-done:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.families-bom-filter-count {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.25rem;
+  min-block-size: 1.25rem;
+  padding-inline: 0.25rem;
+  border-radius: 999px;
+  background: #008c80;
+  color: #fff;
+  font-size: 0.6875rem;
+}
+
+.families-bom-filter-count[data-visible="false"] {
+  visibility: hidden;
+}
+
+.families-bom-filter-clear[aria-hidden="true"] {
+  visibility: hidden;
+}
+
+.families-bom-filter-button:focus-visible,
+.families-bom-filter-clear:focus-visible,
+.families-bom-filter-done:focus-visible,
+.families-bom-filter-option input:focus-visible {
+  outline: 3px solid #0b57d0;
+  outline-offset: 2px;
+}
+
+.families-bom-filter-panel {
+  width: min(24rem, calc(100dvw - 2rem));
+  inline-size: min(24rem, calc(100dvw - 2rem));
+  max-block-size: min(36rem, calc(100dvh - 2rem));
+  padding: 0;
+  overflow: auto;
+  border: 1px solid #c9d6e5;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #17243b;
+  box-shadow: 0 1rem 3rem rgb(23 36 59 / 22%);
+}
+
+.families-bom-filter-header,
+.families-bom-filter-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  background: #fff;
+}
+
+.families-bom-filter-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  border-bottom: 1px solid #e8edf3;
+}
+
+.families-bom-filter-header h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.families-bom-filter-clear {
+  min-block-size: 2.25rem;
+  padding: 0.375rem 0.5rem;
+  border: 0;
+  background: transparent;
+  color: #00746b;
+  font-size: 0.8125rem;
+}
+
+.families-bom-filter-clear:hover {
+  background: #eef8f7;
+}
+
+.families-bom-filter-content {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1rem;
+}
+
+.families-bom-filter-group {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.5rem 0 0;
+  border: 0;
+}
+
+.families-bom-filter-group legend {
+  padding: 0;
+  color: #263b55;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.families-bom-filter-option {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.375rem;
+  color: #40536e;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.families-bom-filter-option:hover {
+  background: #f7f9fc;
+}
+
+.families-bom-filter-option:has(input:checked) {
+  background: #eef8f7;
+  color: #174f4a;
+  font-weight: 700;
+}
+
+.families-bom-filter-option input {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 0;
+  accent-color: #008c80;
+  cursor: pointer;
+}
+
+.families-bom-filter-footer {
+  position: sticky;
+  inset-block-end: 0;
+  justify-content: flex-end;
+  border-top: 1px solid #e8edf3;
+}
+
+.families-bom-filter-done {
+  min-block-size: 2.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid #008c80;
+  background: #008c80;
+  color: #fff;
+  font-size: 0.875rem;
+}
+
+.families-bom-filter-done:hover {
+  border-color: #00746b;
+  background: #00746b;
+}
+
+@supports (position-area: block-end) {
+  .families-bom-filter-panel {
+    inset: auto;
+    margin: 0;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-end) {
+  .families-bom-filter-panel {
+    position: fixed;
+    inset: auto 1rem 1rem;
+    margin: 0;
+  }
+}
+
+.families-bom-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 17rem));
+  grid-auto-rows: auto;
+  gap: 0 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.families-bom-list-item {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  min-width: 0;
+  margin-block-end: 1rem;
+}
+
+.families-bom-card {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  row-gap: 0;
+  min-width: 0;
+  overflow: clip;
+  border: 1px solid #d8e1eb;
+  border-radius: 0.875rem;
+  background: #fff;
+  box-shadow: 0 0.25rem 1rem rgb(23 36 59 / 7%);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease;
+}
+
+.families-bom-card:has(.families-bom-details:hover),
+.families-bom-card:has(.families-bom-details:focus-visible) {
+  border-color: #9ccdc8;
+  box-shadow: 0 0.75rem 2rem rgb(23 36 59 / 13%);
+  transform: translateY(-0.125rem);
+}
+
+.families-bom-card-header {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding: 1rem 1rem 0;
+}
+
+.families-bom-card-header h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.families-bom-code {
+  justify-self: start;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #d8e1eb;
+  border-radius: 999px;
+  background: #f0f4f8;
+  color: #263b55;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.families-bom-card-description {
+  display: -webkit-box;
+  margin: 0;
+  padding: 0.625rem 1rem 1rem;
+  overflow: clip;
+  color: #40536e;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.families-bom-card-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid #e8edf3;
+  background: #fbfcfe;
+}
+
+.families-bom-details {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-block-size: 1.75rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.375rem;
+  background: #008c80;
+  color: #fff;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.families-bom-details svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.families-bom-details:hover {
+  background: #00746b;
+}
+
+.families-bom-details:focus-visible {
+  outline: 3px solid #17243b;
+  outline-offset: 3px;
+}
+
+.families-bom-empty,
+.families-bom-message {
+  color: #60728b;
+  text-align: center;
+}
+
+.families-bom-empty {
+  padding: 3rem 1.5rem;
+  border: 1px dashed #c9d6e5;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.families-bom-error {
+  color: #b42318;
+}
+
+@media (max-width: 600px) {
+  .families-bom-page {
+    padding: 1rem;
+  }
+
+  .families-bom-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .families-bom-header {
+    align-items: flex-start;
+  }
+
+  .families-bom-filter-button,
+  .families-bom-filter-done {
+    min-block-size: 2.75rem;
+  }
+
+  .families-bom-filter-panel {
+    max-block-size: calc(100dvh - 2rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .families-bom-card {
+    transition: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .families-bom-filter-button {
+    min-block-size: 2.75rem;
+  }
+}

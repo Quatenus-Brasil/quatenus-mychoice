@@ -16,7 +16,7 @@ const createFamilyBomSchema = z
     accessories: z
       .array(
         z.object({
-          amount: z.coerce.number("Quantidade precisa ser um número").positive("Quantidade deve ser maior que zero"),
+          amount: z.coerce.number("Quantidade precisa ser um número").positive("Quantidade deve ser maior que zero").min(1, "Quantidade deve ser no mínimo 1"),
           accessory: z.string("Acessório precisa ser uma String").trim().min(1, "Acessório é obrigatório"),
         }),
       )
