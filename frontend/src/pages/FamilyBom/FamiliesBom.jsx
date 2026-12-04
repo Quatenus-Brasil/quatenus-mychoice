@@ -495,8 +495,8 @@ const FamiliesBom = () => {
                       className="families-bom-details"
                       to={`/bom-familias/${encodeURIComponent(familyBom.code)}`}
                       state={{ familyBomId: familyBom._id, familyBomCode: familyBom.code }}
-                      aria-label={`Ver detalhes de ${familyBom.name}`}>
-                      Ver detalhes
+                      aria-label={`Ver mais de ${familyBom.name}`}>
+                      Ver mais
                       <svg
                         viewBox="0 0 24 24"
                         fill="none"
