@@ -8,7 +8,7 @@ import Home from "./pages/Home/Home";
 import Chip from "./pages/Chip/Chip";
 import Chips from "./pages/Chip/Chips";
 import Item from "./pages/Item/Item";
-import Itens from "./pages/Item/Itens";
+import Items from "./pages/Item/Items";
 import Login from "./pages/Login/Login";
 import Devices from "./pages/Device/Devices";
 import Device from "./pages/Device/Device";
@@ -48,7 +48,7 @@ function PrivateRoutes() {
               <Route path="/dispositivos/:code" element={<Device />} />
               <Route path="/chips" element={<Chips />} />
               <Route path="/chips/:code" element={<Chip />} />
-              <Route path="/itens" element={<Itens />} />
+              <Route path="/itens" element={<Items />} />
               <Route path="/itens/:code" element={<Item />} />
               <Route
                 path="/usuarios"

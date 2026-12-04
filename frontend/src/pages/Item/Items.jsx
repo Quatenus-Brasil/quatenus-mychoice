@@ -6,7 +6,7 @@ import { ACCESS } from "../../config/permissions";
 import { useAuth } from "../../contexts/authContext";
 import api from "../../services/api";
 import { matchesSearch } from "../../utils/search";
-import "./Itens.css";
+import "./Items.css";
 
 const parsePriceInCents = (price) => {
   const normalizedPrice = price.trim();
@@ -17,7 +17,7 @@ const parsePriceInCents = (price) => {
   return Number.isFinite(value) && value >= 0 ? Math.round(value * 100) : null;
 };
 
-const Itens = () => {
+const Items = () => {
   const { can } = useAuth();
   const createDialogRef = useRef(null);
   const [itens, setItens] = useState([]);
@@ -282,4 +282,4 @@ const Itens = () => {
   );
 };
 
-export default Itens;
+export default Items;
