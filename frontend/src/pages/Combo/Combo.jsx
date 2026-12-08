@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import NoImage from "../../assets/noimageavailable.webp";
 import api from "../../services/api";
@@ -8,6 +8,62 @@ const MONTHS = [12, 24, 36, 48, 60];
 const priceFormatter = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
 const formatPrice = (value) => (value === undefined || value === null ? "R$ N/A" : priceFormatter.format(value / 100));
+
+const ItemRow = ({ origin, entry, multiplier = 1 }) => (
+  <tr>
+    <td className="combo-material-origin" data-label="Origem">
+      {origin}
+    </td>
+    <td data-label="Código">
+      <span className="combo-material-code">{entry.item?.code || "N/A"}</span>
+    </td>
+    <th scope="row" data-label="Material">
+      {entry.item?.name || "Item sem nome"}
+    </th>
+    <td data-label="Quantidade">{Number((entry.amount ?? 0) * multiplier).toLocaleString("pt-BR")}</td>
+    <td data-label="Unidade">{entry.unit || "un"}</td>
+  </tr>
+);
+
+const AccessoryMaterials = ({ accessory, amount = 1, origin }) => (
+  <>
+    <tr className="combo-material-group">
+      <th scope="rowgroup" colSpan={5}>
+        <span>{origin}</span>
+        <strong>
+          {accessory.name} · {accessory.code}
+        </strong>
+        {amount !== 1 && <small>{amount} acessórios necessários</small>}
+      </th>
+    </tr>
+    {accessory.items?.map((entry) => (
+      <ItemRow origin={accessory.name} entry={entry} multiplier={amount} key={entry._id || entry.item?._id || entry.id} />
+    ))}
+  </>
+);
+
+const DeviceMaterials = ({ device, label }) => (
+  <section className="combo-device-materials" aria-label={`${label}: ${device.name}`}>
+    <header>
+      <span>{label}</span>
+      <strong>{device.name}</strong>
+      <small>{device.code}</small>
+    </header>
+    <ul>
+      {device.items?.map((entry) => (
+        <li key={entry._id || entry.item?._id || entry.id}>
+          <span>
+            <strong>{entry.item?.name || "Item sem nome"}</strong>
+            <small>{entry.item?.code || "N/A"}</small>
+          </span>
+          <span>
+            {Number(entry.amount ?? 0).toLocaleString("pt-BR")} {entry.unit || "un"}
+          </span>
+        </li>
+      ))}
+    </ul>
+  </section>
+);
 
 const MonthSelect = ({ label, value, onChange, className = "" }) => {
   const selectId = useId();
@@ -34,6 +90,8 @@ const Combo = () => {
   const [notFound, setNotFound] = useState(false);
   const [withAdhesionMonths, setWithAdhesionMonths] = useState(12);
   const [withoutAdhesionMonths, setWithoutAdhesionMonths] = useState(12);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const materialsDialogRef = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -83,6 +141,15 @@ const Combo = () => {
       cancelled = true;
     };
   }, [code, location.state]);
+
+  useEffect(() => {
+    if (selectedProduct && !materialsDialogRef.current?.open) materialsDialogRef.current?.showModal();
+  }, [selectedProduct]);
+
+  const openMaterialsDialog = (product, event) => {
+    event.currentTarget.closest("[popover]")?.hidePopover();
+    setSelectedProduct(product);
+  };
 
   if (status === "loading") {
     return (
@@ -373,7 +440,9 @@ const Combo = () => {
                         </svg>
                       </button>
                       <div className="combo-product-menu" id={`product-actions-${product._id || product.id}`} popover="auto">
-                        <button type="button">O que enviar</button>
+                        <button type="button" onClick={(event) => openMaterialsDialog(product, event)}>
+                          O que enviar
+                        </button>
                         <button type="button">
                           Guia de ativação
                           <span className="combo-external-icon" aria-hidden="true">
@@ -403,6 +472,120 @@ const Combo = () => {
           </section>
         )}
       </article>
+
+      <dialog className="combo-materials-dialog" ref={materialsDialogRef} aria-labelledby="combo-materials-title" onClose={() => setSelectedProduct(null)}>
+        {selectedProduct && (
+          <>
+            <header className="combo-materials-header">
+              <div>
+                <h1 id="combo-materials-title">O que enviar: {selectedProduct.name}</h1>
+                <span className="combo-materials-product-code">{selectedProduct.code}</span>
+              </div>
+              <form method="dialog">
+                <button type="submit" className="combo-materials-close" aria-label="Fechar materiais" autoFocus>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <path d="m6 6 12 12M18 6 6 18" />
+                  </svg>
+                </button>
+              </form>
+            </header>
+
+            <div className="combo-materials-table-wrapper" role="region" aria-labelledby="combo-materials-title" tabIndex={0}>
+              <table className="combo-materials-table">
+                <caption className="combo-visually-hidden">Materiais necessários para {selectedProduct.name}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Origem</th>
+                    <th scope="col">Código</th>
+                    <th scope="col">Item</th>
+                    <th scope="col">Quantidade</th>
+                    <th scope="col">Unidade</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {family.items?.length > 0 && (
+                    <>
+                      <tr className="combo-material-group">
+                        <th scope="rowgroup" colSpan={5}>
+                          <span>Família</span>
+                          <strong>{family.name} · {family.code}</strong>
+                        </th>
+                      </tr>
+                      {family.items.map((entry) => (
+                        <ItemRow origin="Família" entry={entry} key={entry._id || entry.item?._id || entry.id} />
+                      ))}
+                    </>
+                  )}
+
+                  {family.accessories?.map((entry) => (
+                    <AccessoryMaterials
+                      accessory={entry.accessory}
+                      amount={entry.amount}
+                      origin="Acessório da família"
+                      key={entry._id || entry.accessory?._id || entry.id}
+                    />
+                  ))}
+
+                  <tr className="combo-material-group">
+                    <th scope="rowgroup" colSpan={5}>
+                      <span>Dispositivo</span>
+                      <strong>Itens do equipamento</strong>
+                    </th>
+                  </tr>
+                  <tr className="combo-device-choice-row">
+                    <td colSpan={5}>
+                      <div className="combo-device-choice">
+                        {family.device && <DeviceMaterials device={family.device} label="Dispositivo padrão" />}
+                        {family.altDevice && (
+                          <>
+                            <span className="combo-device-or">Ou</span>
+                            <DeviceMaterials device={family.altDevice} label="Dispositivo alternativo" />
+                          </>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+
+                  {family.chip && (
+                    <>
+                      <tr className="combo-material-group">
+                        <th scope="rowgroup" colSpan={5}>
+                          <span>Chip</span>
+                        </th>
+                      </tr>
+                      <tr>
+                        <td className="combo-material-origin" data-label="Origem">
+                          Chip
+                        </td>
+                        <td data-label="Código">
+                          <span className="combo-material-code">{family.chip.code}</span>
+                        </td>
+                        <th scope="row" data-label="Material">
+                          {family.chip.name}
+                        </th>
+                        <td data-label="Quantidade">1</td>
+                        <td data-label="Unidade">un</td>
+                      </tr>
+                    </>
+                  )}
+
+                  {selectedProduct.accessories?.map((accessory) => (
+                    <AccessoryMaterials accessory={accessory} origin="Acessório do produto" key={accessory._id || accessory.id} />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <footer className="combo-materials-footer">
+              <form method="dialog">
+                <button type="submit" className="combo-materials-done">
+                  Fechar
+                </button>
+              </form>
+            </footer>
+          </>
+        )}
+      </dialog>
     </main>
   );
 };
