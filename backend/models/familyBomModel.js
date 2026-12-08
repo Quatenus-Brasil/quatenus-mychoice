@@ -62,17 +62,9 @@ const familyBomSchema = new Schema(
       required: true,
       ref: "Device",
     },
-    activationGuide: {
-      type: String,
-      default: null,
-    },
     altDevice: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Device",
-      default: null,
-    },
-    altActivationGuide: {
-      type: String,
       default: null,
     },
     chip: {

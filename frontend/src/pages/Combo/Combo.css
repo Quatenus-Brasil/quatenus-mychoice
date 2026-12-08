@@ -505,7 +505,7 @@
 }
 
 .combo-product-menu-trigger:focus-visible,
-.combo-product-menu button:focus-visible {
+.combo-product-menu :is(button, a):focus-visible {
   outline: 3px solid #17243b;
   outline-offset: 2px;
 }
@@ -525,7 +525,7 @@
   box-shadow: 0 0.75rem 2rem rgb(23 36 59 / 18%);
 }
 
-.combo-product-menu button {
+.combo-product-menu :is(button, a) {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -540,10 +540,11 @@
   font: inherit;
   font-size: 0.8125rem;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 
-.combo-product-menu button:hover {
+.combo-product-menu :is(button, a):hover {
   background: #f0f8f7;
   color: #006d65;
 }
@@ -874,6 +875,10 @@
   justify-content: space-between;
   gap: 1rem;
   margin-block-end: 1rem;
+}
+
+.combo-edit-product-card > .combo-form-field + .combo-form-field {
+  margin-block-start: 1rem;
 }
 
 .combo-edit-product-card h2 {

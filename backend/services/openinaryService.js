@@ -4,7 +4,6 @@ const IMAGE_FIELDS = {
   device: ["banner"],
   accessory: ["banner"],
   combo: ["banner", "canva", "additionalInfo"],
-  "family-bom": ["activationGuide", "altActivationGuide"],
 };
 
 const getImageFolder = (entity, field) => {

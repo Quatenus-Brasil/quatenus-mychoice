@@ -22,9 +22,7 @@ const createFamilyBomSchema = z
       )
       .optional(),
     device: z.string("Dispositivo precisa ser uma String").trim().min(1, "Dispositivo é obrigatório"),
-    activationGuide: z.string("Guia de ativação precisa ser uma String").trim().nullable().optional(),
     altDevice: z.string("Dispositivo alternativo precisa ser uma String").trim().nullable(),
-    altActivationGuide: z.string("Guia de ativação alternativa precisa ser uma String").trim().nullable().optional(),
     chip: z.string("Chip precisa ser uma String").trim().nullable(),
     riskFactor: z.coerce.number("Fator de risco precisa ser um número").lt(1, "Fator de risco deve ser inferior a 100%"),
     adhesion12Months: z.coerce.number("Adesão 12 meses precisa ser um número").nonnegative("Adesão 12 meses não pode ser negativo"),

@@ -13,7 +13,7 @@ const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const IMAGE_FIELDS = ["banner", "canva", "additionalInfo"];
 const createLinkRow = (id) => ({ id, label: "", url: "" });
 const createAccessoryRow = (id) => ({ id, accessory: "", label: "" });
-const createProductRow = (id) => ({ id, closure: "", accessories: [] });
+const createProductRow = (id) => ({ id, closure: "", activationGuide: "", accessories: [] });
 const createInitialForm = () => ({
   baseFamily: "",
   baseFamilyLabel: "",
@@ -408,6 +408,7 @@ const Combos = () => {
           parsedProducts.map((product) => ({
             accessories: product.accessories.map((row) => row.accessory),
             closure: product.parsedClosure,
+            activationGuide: product.activationGuide.trim() || null,
           })),
         ),
       );
@@ -722,6 +723,18 @@ const Combos = () => {
                           onChange={(event) => updateProduct(product.id, "closure", event.target.value)}
                           placeholder="0,00"
                           required
+                        />
+                      </div>
+
+                      <div className="combos-form-field">
+                        <label htmlFor={`combo-create-guide-${product.id}`}>Guia de ativação</label>
+                        <input
+                          id={`combo-create-guide-${product.id}`}
+                          type="url"
+                          value={product.activationGuide}
+                          onChange={(event) => updateProduct(product.id, "activationGuide", event.target.value)}
+                          placeholder="https://..."
+                          autoComplete="url"
                         />
                       </div>
 

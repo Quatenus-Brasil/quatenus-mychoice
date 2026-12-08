@@ -679,6 +679,10 @@
   margin-block-end: 1rem;
 }
 
+.combos-product-create-card > .combos-form-field + .combos-form-field {
+  margin-block-start: 1rem;
+}
+
 .combos-product-create-card h2 {
   margin: 0.25rem 0 0;
   overflow-wrap: anywhere;

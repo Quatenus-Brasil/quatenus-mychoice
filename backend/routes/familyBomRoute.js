@@ -4,7 +4,6 @@ import { authenticateUser, isAdmin, isManager, authorizedSectors } from "../midd
 import { validId } from "../middlewares/globalMiddleware.js";
 import { validate } from "../middlewares/validationMiddleware.js";
 import { createFamilyBomSchema, editFamilyBomSchema } from "../schemas/familyBomSchema.js";
-import { uploadImages } from "../middlewares/multipartMiddleware.js";
 
 const router = express.Router();
 
@@ -13,7 +12,6 @@ router.post(
   authenticateUser,
   isManager,
   authorizedSectors("Suporte & Operações"),
-  uploadImages(["activationGuide", "altActivationGuide"]),
   validate(createFamilyBomSchema),
   createFamilyBom,
 );
@@ -26,7 +24,6 @@ router.patch(
   validId,
   isManager,
   authorizedSectors("Suporte & Operações"),
-  uploadImages(["activationGuide", "altActivationGuide"]),
   validate(editFamilyBomSchema),
   editFamilyBom,
 );

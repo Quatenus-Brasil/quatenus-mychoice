@@ -37,6 +37,7 @@ const createAccessoryRow = (id, accessory = {}) => ({
 const createProductRow = (id, product = {}, accessories = []) => ({
   id,
   closure: formatDecimalForInput((product.closure ?? 0) / 100),
+  activationGuide: product.activationGuide ?? "",
   accessories,
 });
 
@@ -472,6 +473,7 @@ const Combo = () => {
           parsedProducts.map((product) => ({
             accessories: product.accessories.map((row) => row.accessory),
             closure: product.parsedClosure,
+            activationGuide: product.activationGuide.trim() || null,
           })),
         ),
       );
@@ -548,7 +550,6 @@ const Combo = () => {
   }
 
   const family = combo.baseFamily;
-  //   const hasGuides = Boolean(family?.activationGuide || (family?.altDevice && family?.altActivationGuide));
 
   return (
     <main className="combo-page">
@@ -835,12 +836,18 @@ const Combo = () => {
                         <button type="button" onClick={(event) => openMaterialsDialog(product, event)}>
                           O que enviar
                         </button>
-                        <button type="button">
-                          Guia de ativação
-                          <span className="combo-external-icon" aria-hidden="true">
-                            ↗
-                          </span>
-                        </button>
+                        {product.activationGuide && (
+                          <a
+                            href={product.activationGuide}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(event) => event.currentTarget.closest("[popover]")?.hidePopover()}>
+                            Guia de ativação
+                            <span className="combo-external-icon" aria-hidden="true">
+                              ↗
+                            </span>
+                          </a>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -994,6 +1001,19 @@ const Combo = () => {
                           onChange={(event) => updateProduct(product.id, "closure", event.target.value)}
                           placeholder="0,00"
                           required
+                        />
+                      </div>
+
+                      <div className="combo-form-field">
+                        <label htmlFor={`combo-edit-guide-${product.id}`}>Guia de ativação</label>
+                        <input
+                          id={`combo-edit-guide-${product.id}`}
+                          name={`activationGuide${product.id}`}
+                          type="url"
+                          value={product.activationGuide}
+                          onChange={(event) => updateProduct(product.id, "activationGuide", event.target.value)}
+                          placeholder="https://..."
+                          autoComplete="url"
                         />
                       </div>
 

@@ -16,7 +16,6 @@ const MATERIAL_UNITS = [
   { value: "kit", label: "Kit" },
   { value: "sv", label: "Serviço" },
 ];
-const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const createItemRow = (id) => ({ id, item: "", itemLabel: "", amount: "1", unit: "un" });
 const createAccessoryRow = (id) => ({ id, accessory: "", accessoryLabel: "", amount: "1" });
 const createInitialForm = () => ({
@@ -104,8 +103,6 @@ const FamiliesBom = () => {
   const filterPanelId = useId();
   const filterTitleId = useId();
   const createDialogRef = useRef(null);
-  const activationGuideInputRef = useRef(null);
-  const altActivationGuideInputRef = useRef(null);
   const rowIdRef = useRef(1);
   const [isCreating, setIsCreating] = useState(false);
   const [createError, setCreateError] = useState("");
@@ -115,10 +112,6 @@ const FamiliesBom = () => {
   const [availableAccessories, setAvailableAccessories] = useState([]);
   const [availableDevices, setAvailableDevices] = useState([]);
   const [availableChips, setAvailableChips] = useState([]);
-  const [activationGuideFile, setActivationGuideFile] = useState(null);
-  const [altActivationGuideFile, setAltActivationGuideFile] = useState(null);
-  const [activationGuidePreview, setActivationGuidePreview] = useState("");
-  const [altActivationGuidePreview, setAltActivationGuidePreview] = useState("");
   const deviceOptions = useMemo(() => uniqueOptions(familiesBom.flatMap((familyBom) => [familyBom.device, familyBom.altDevice])), [familiesBom]);
   const chipOptions = useMemo(() => uniqueOptions(familiesBom.map((familyBom) => familyBom.chip)), [familiesBom]);
   const activeFiltersCount = selectedDeviceIds.size + selectedChipIds.size;
@@ -176,20 +169,6 @@ const FamiliesBom = () => {
     if (!location.state?.toast) return;
     navigate(location.pathname, { replace: true, state: null });
   }, [location.pathname, location.state, navigate]);
-
-  useEffect(
-    () => () => {
-      if (activationGuidePreview.startsWith("blob:")) URL.revokeObjectURL(activationGuidePreview);
-    },
-    [activationGuidePreview],
-  );
-
-  useEffect(
-    () => () => {
-      if (altActivationGuidePreview.startsWith("blob:")) URL.revokeObjectURL(altActivationGuidePreview);
-    },
-    [altActivationGuidePreview],
-  );
 
   const loadOptions = async () => {
     if (optionsStatus === "loading" || optionsStatus === "ready") return;
@@ -272,33 +251,9 @@ const FamiliesBom = () => {
     }));
   };
 
-  const selectGuide = (event, fileSetter, previewSetter) => {
-    const file = event.target.files?.[0] ?? null;
-    if (!file) return;
-    if (!IMAGE_TYPES.includes(file.type)) {
-      event.target.value = "";
-      setCreateError("Selecione uma imagem JPEG, PNG ou WebP.");
-      return;
-    }
-    if (file.size > 10 * 1024 * 1024) {
-      event.target.value = "";
-      setCreateError("A imagem deve ter no máximo 10 MB.");
-      return;
-    }
-    fileSetter(file);
-    previewSetter(URL.createObjectURL(file));
-    setCreateError("");
-  };
-
   const resetCreateForm = () => {
     rowIdRef.current = 1;
     setCreateForm(createInitialForm());
-    setActivationGuideFile(null);
-    setAltActivationGuideFile(null);
-    setActivationGuidePreview("");
-    setAltActivationGuidePreview("");
-    if (activationGuideInputRef.current) activationGuideInputRef.current.value = "";
-    if (altActivationGuideInputRef.current) altActivationGuideInputRef.current.value = "";
     setCreateError("");
   };
 
@@ -341,30 +296,26 @@ const FamiliesBom = () => {
     setCreateError("");
 
     try {
-      const formData = new FormData();
-      formData.append("name", createForm.name.trim());
-      formData.append("code", createForm.code.trim());
-      formData.append("desc", createForm.desc.trim());
-      formData.append("observation", createForm.observation.trim());
-      formData.append("device", createForm.device);
-      formData.append("altDevice", createForm.altDevice || "null");
-      formData.append("chip", createForm.chip || "null");
-      formData.append("riskFactor", riskFactor);
-      ["adhesion12Months", "adhesion24Months", "adhesion36Months", "adhesion48Months", "adhesion60Months", "installationCost"].forEach(
-        (field, index) => formData.append(field, prices[index]),
-      );
-      formData.append(
-        "items",
-        JSON.stringify(createForm.items.map(({ item, amount, unit }) => ({ item, amount: Number(amount), unit }))),
-      );
-      formData.append(
-        "accessories",
-        JSON.stringify(createForm.accessories.map(({ accessory, amount }) => ({ accessory, amount: Number(amount) }))),
-      );
-      if (activationGuideFile) formData.append("activationGuide", activationGuideFile);
-      if (altActivationGuideFile) formData.append("altActivationGuide", altActivationGuideFile);
+      const payload = {
+        name: createForm.name.trim(),
+        code: createForm.code.trim(),
+        desc: createForm.desc.trim(),
+        observation: createForm.observation.trim(),
+        device: createForm.device,
+        altDevice: createForm.altDevice || null,
+        chip: createForm.chip || null,
+        riskFactor,
+        adhesion12Months: prices[0],
+        adhesion24Months: prices[1],
+        adhesion36Months: prices[2],
+        adhesion48Months: prices[3],
+        adhesion60Months: prices[4],
+        installationCost: prices[5],
+        items: createForm.items.map(({ item, amount, unit }) => ({ item, amount: Number(amount), unit })),
+        accessories: createForm.accessories.map(({ accessory, amount }) => ({ accessory, amount: Number(amount) })),
+      };
 
-      const { data } = await api.post("/family-bom", formData);
+      const { data } = await api.post("/family-bom", payload);
       if (!data.success || !data.result) {
         throw new Error(data.message || "Não foi possível criar o B.O.M da Família");
       }
@@ -588,78 +539,6 @@ const FamiliesBom = () => {
                       />
                     </div>
                   ))}
-                </div>
-              </fieldset>
-
-              <fieldset className="family-bom-form-section family-bom-field-wide">
-                <legend>Guias de ativação</legend>
-                <div className="family-bom-guide-fields">
-                  <div className="family-bom-form-field">
-                    <label htmlFor="family-bom-create-activation-guide">Guia de ativação principal</label>
-                    <input
-                      ref={activationGuideInputRef}
-                      id="family-bom-create-activation-guide"
-                      className="family-bom-guide-input"
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={(event) => selectGuide(event, setActivationGuideFile, setActivationGuidePreview)}
-                    />
-                    <label className="family-bom-guide-upload" htmlFor="family-bom-create-activation-guide">
-                      {activationGuidePreview ? "Trocar imagem" : "Selecionar imagem"}
-                    </label>
-                    <small>JPEG, PNG ou WebP. Tamanho máximo: 10 MB.</small>
-                    {activationGuidePreview && (
-                      <figure className="family-bom-guide-edit-preview">
-                        <img src={activationGuidePreview} alt="Prévia do guia de ativação principal" />
-                        <figcaption>
-                          <span>{activationGuideFile?.name}</span>
-                          <button
-                            type="button"
-                            className="family-bom-guide-remove"
-                            onClick={() => {
-                              setActivationGuideFile(null);
-                              setActivationGuidePreview("");
-                              if (activationGuideInputRef.current) activationGuideInputRef.current.value = "";
-                            }}>
-                            Remover imagem
-                          </button>
-                        </figcaption>
-                      </figure>
-                    )}
-                  </div>
-                  <div className="family-bom-form-field">
-                    <label htmlFor="family-bom-create-alt-activation-guide">Guia do dispositivo alternativo</label>
-                    <input
-                      ref={altActivationGuideInputRef}
-                      id="family-bom-create-alt-activation-guide"
-                      className="family-bom-guide-input"
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={(event) => selectGuide(event, setAltActivationGuideFile, setAltActivationGuidePreview)}
-                    />
-                    <label className="family-bom-guide-upload" htmlFor="family-bom-create-alt-activation-guide">
-                      {altActivationGuidePreview ? "Trocar imagem" : "Selecionar imagem"}
-                    </label>
-                    <small>JPEG, PNG ou WebP. Tamanho máximo: 10 MB.</small>
-                    {altActivationGuidePreview && (
-                      <figure className="family-bom-guide-edit-preview">
-                        <img src={altActivationGuidePreview} alt="Prévia do guia de ativação alternativo" />
-                        <figcaption>
-                          <span>{altActivationGuideFile?.name}</span>
-                          <button
-                            type="button"
-                            className="family-bom-guide-remove"
-                            onClick={() => {
-                              setAltActivationGuideFile(null);
-                              setAltActivationGuidePreview("");
-                              if (altActivationGuideInputRef.current) altActivationGuideInputRef.current.value = "";
-                            }}>
-                            Remover imagem
-                          </button>
-                        </figcaption>
-                      </figure>
-                    )}
-                  </div>
                 </div>
               </fieldset>
 

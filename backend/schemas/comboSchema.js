@@ -7,10 +7,15 @@ const usefulLinksSchema = z.array(
   }),
 );
 const accessoriesSchema = z.array(z.string("Acessório precisa ser uma String").trim().min(1, "Acessório é obrigatório"));
+const activationGuideSchema = z
+  .url("URL do guia de ativação inválida")
+  .nullable()
+  .optional();
 const productsSchema = z.array(
   z.object({
     accessories: accessoriesSchema,
     closure: z.coerce.number("Fechamento precisa ser um número").nonnegative("Fechamento não pode ser negativo"),
+    activationGuide: activationGuideSchema,
   }),
 ).min(1, "Pelo menos um produto é obrigatório");
 

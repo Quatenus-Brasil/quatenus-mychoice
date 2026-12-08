@@ -41,6 +41,10 @@ const productsSchema = new Schema(
       type: Number,
       required: true,
     },
+    activationGuide: {
+      type: String,
+      default: null,
+    },
   },
   { toJSON: { virtuals: true }, toObject: { virtuals: true } },
 );
