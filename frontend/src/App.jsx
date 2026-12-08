@@ -16,6 +16,8 @@ import Accessories from "./pages/Accessory/Accessories";
 import Accessory from "./pages/Accessory/Accessory";
 import FamiliesBom from "./pages/FamilyBom/FamiliesBom";
 import FamilyBom from "./pages/FamilyBom/FamilyBom";
+import Combos from "./pages/Combo/Combos";
+import Combo from "./pages/Combo/Combo";
 import { ACCESS } from "./config/permissions";
 
 function FamiliesBomRoute() {
@@ -35,7 +37,8 @@ function PrivateRoutes() {
           <div className="app-main">
             <Routes>
               <Route path="/" element={<Home />} />
-              <Route path="/combos" element={<SectionPlaceholder title="Combos" />} />
+              <Route path="/combos" element={<Combos />} />
+              <Route path="/combos/:code" element={<Combo />} />
               <Route
                 path="/bom-familias"
                 element={
