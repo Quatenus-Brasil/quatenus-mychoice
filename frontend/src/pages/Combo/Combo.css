@@ -619,6 +619,19 @@
   display: none;
 }
 
+.combo-audit {
+  padding: 0.875rem 1.5rem;
+  border-top: 1px solid #e8edf3;
+  background: #f7f9fc;
+  color: #60728b;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.combo-audit strong {
+  color: #40536e;
+}
+
 .combo-visually-hidden {
   position: absolute;
   overflow: hidden;
@@ -1498,6 +1511,14 @@
 
   .combo-guide-actions {
     justify-content: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .combo-audit span[aria-hidden="true"] {
+    display: block;
+    height: 0;
+    font-size: 0;
   }
 }
 

@@ -7,11 +7,18 @@ import { useAuth } from "../../contexts/authContext";
 import api from "../../services/api";
 import "./Combo.css";
 
+const auditDateFormatter = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short" });
+const auditTimeFormatter = new Intl.DateTimeFormat("pt-BR", { timeStyle: "short" });
 const MONTHS = [12, 24, 36, 48, 60];
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const IMAGE_FIELDS = ["banner", "canva", "additionalInfo"];
 const priceFormatter = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
+const formatAuditDate = (value) => {
+  if (!value) return "data não informada";
+  const date = new Date(value);
+  return `${auditDateFormatter.format(date)} às ${auditTimeFormatter.format(date)}`;
+};
 const formatPrice = (value) => (value === undefined || value === null ? "R$ N/A" : priceFormatter.format(value / 100));
 const formatDecimalForInput = (value) =>
   Number(value ?? 0)
@@ -870,6 +877,12 @@ const Combo = () => {
             </figure>
           </section>
         )}
+        <footer className="combo-audit">
+          Criado por <strong>{combo.createdBy?.name || "N/A"}</strong> em {formatAuditDate(combo.createdAt)}
+          <span aria-hidden="true"> — </span>
+          <span className="combo-audit-divider">Atualizado por </span>
+          <strong>{combo.updatedBy?.name || "N/A"}</strong> em {formatAuditDate(combo.updatedAt)}
+        </footer>
       </article>
 
       {can(ACCESS.write) && editForm && (
