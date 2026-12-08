@@ -29,6 +29,66 @@
   font-size: 0.875rem;
 }
 
+.combos-create-button,
+.combos-button {
+  min-block-size: 3rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.375rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.combos-create-button {
+  min-block-size: 2rem;
+  padding: 0.375rem 0.625rem;
+  font-size: 0.75rem;
+}
+
+.combos-create-button,
+.combos-button-primary {
+  border: 1px solid #008c80;
+  background: #008c80;
+  color: #fff;
+}
+
+.combos-create-button:hover,
+.combos-button-primary:hover {
+  border-color: #00746b;
+  background: #00746b;
+}
+
+.combos-button-secondary {
+  border: 1px solid #c9d6e5;
+  background: #fff;
+  color: #40536e;
+}
+
+.combos-button-secondary:hover {
+  background: #f7f9fc;
+}
+
+.combos-create-button:focus-visible,
+.combos-button:focus-visible,
+.combos-dialog-close:focus-visible,
+.combos-form-field :is(input, textarea, select):focus-visible,
+.combos-image-upload:focus-visible,
+.combos-row-remove:focus-visible,
+.combos-add-row:focus-visible,
+.combos-image-preview button:focus-visible {
+  outline: 3px solid #17243b;
+  outline-offset: 2px;
+}
+
+.combos-button:disabled,
+.combos-dialog-close:disabled,
+.combos-row-remove:disabled,
+.combos-add-row:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 .combos-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -397,6 +457,349 @@
   color: #b42318;
 }
 
+.combos-create-dialog {
+  width: min(60rem, calc(100% - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #17243b;
+  box-shadow: 0 1.5rem 4rem rgb(23 36 59 / 28%);
+}
+
+.combos-create-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.combos-create-dialog::backdrop {
+  overflow: hidden;
+  background: rgb(23 36 59 / 52%);
+  overscroll-behavior: contain;
+}
+
+.combos-dialog-header,
+.combos-dialog-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.combos-dialog-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 1.5rem;
+  border-bottom: 1px solid #e8edf3;
+  background: #fff;
+}
+
+.combos-dialog-header h1 {
+  margin: 0.25rem 0 0;
+  font-size: 1.5rem;
+}
+
+.combos-eyebrow {
+  margin: 0;
+  color: #60728b;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.combos-dialog-close {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: #536884;
+  font: inherit;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.combos-dialog-close:hover {
+  background: #f0f4f8;
+  color: #17243b;
+}
+
+.combos-create-fields {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  background: #f8fafc;
+}
+
+.combos-create-loading {
+  margin: 0;
+  color: #60728b;
+  text-align: center;
+}
+
+.combos-form-section {
+  min-width: 0;
+  margin: 0;
+  padding: 1.25rem;
+  border: 1px solid #d8e1eb;
+  border-radius: 0.625rem;
+  background: #fff;
+}
+
+.combos-form-section legend {
+  padding-inline: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.combos-form-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.combos-form-field label,
+.combos-image-field > label:first-child {
+  color: #263b55;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.combos-form-field :is(input, textarea, select) {
+  width: 100%;
+  min-inline-size: 0;
+  min-block-size: 3rem;
+  padding: 0.75rem;
+  border: 1px solid #9cacc0;
+  border-radius: 0.375rem;
+  background: #fff;
+  color: #17243b;
+  font: inherit;
+  font-size: max(1rem, 1em);
+}
+
+.combos-form-field :is(input, textarea, select):user-invalid {
+  border-color: #b42318;
+}
+
+.combos-create-rows,
+.combos-product-list {
+  display: grid;
+}
+
+.combos-link-row,
+.combos-accessory-row {
+  display: grid;
+  align-items: end;
+  gap: 0.75rem;
+  padding-block: 0.875rem;
+}
+
+.combos-link-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 2.75rem;
+}
+
+.combos-accessory-row {
+  grid-template-columns: minmax(0, 1fr) 2.75rem;
+}
+
+.combos-link-row + .combos-link-row,
+.combos-accessory-row + .combos-accessory-row {
+  border-top: 1px solid #e8edf3;
+}
+
+.combos-row-remove,
+.combos-add-row,
+.combos-image-upload,
+.combos-image-preview button {
+  border: 1px solid #c9d6e5;
+  border-radius: 0.375rem;
+  background: #fff;
+  color: #40536e;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.combos-row-remove {
+  inline-size: 2.75rem;
+  block-size: 3rem;
+  color: #b42318;
+  font-size: 1.25rem;
+}
+
+.combos-add-row,
+.combos-image-upload,
+.combos-image-preview button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.8125rem;
+}
+
+.combos-add-row {
+  margin-block-start: 0.5rem;
+}
+
+.combos-row-remove:hover,
+.combos-add-row:hover,
+.combos-image-upload:hover,
+.combos-image-preview button:hover {
+  background: #eef3f7;
+}
+
+.combos-product-list {
+  gap: 1rem;
+}
+
+.combos-product-create-card {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #d8e1eb;
+  border-radius: 0.625rem;
+  background: #fbfcfe;
+}
+
+.combos-product-create-card > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: 1rem;
+}
+
+.combos-product-create-card h2 {
+  margin: 0.25rem 0 0;
+  overflow-wrap: anywhere;
+  font-size: 1rem;
+}
+
+.combos-product-accessories {
+  margin-block-start: 1rem;
+  padding-block-start: 1rem;
+  border-top: 1px solid #e8edf3;
+}
+
+.combos-product-accessories h3 {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.combos-images-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+
+.combos-image-field {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.combos-image-input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  min-inline-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+
+.combos-image-input:focus-visible + .combos-image-upload {
+  outline: 3px solid #17243b;
+  outline-offset: 2px;
+}
+
+.combos-image-upload {
+  justify-self: start;
+  border-style: dashed;
+  background: #f7f9fc;
+}
+
+.combos-image-field small {
+  color: #60728b;
+  font-size: 0.75rem;
+}
+
+.combos-image-preview {
+  display: grid;
+  min-width: 0;
+  gap: 0.75rem;
+  margin: 0.25rem 0 0;
+  padding: 0.75rem;
+  border: 1px solid #d8e1eb;
+  border-radius: 0.5rem;
+  background: #f7f9fc;
+}
+
+.combos-image-preview img {
+  display: block;
+  inline-size: 100%;
+  block-size: 10rem;
+  object-fit: contain;
+  border-radius: 0.375rem;
+  background: #eef3f7;
+}
+
+.combos-image-preview figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+  color: #60728b;
+  font-size: 0.75rem;
+}
+
+.combos-image-preview figcaption span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.combos-image-preview button {
+  flex: 0 0 auto;
+  border-color: #f0b5b2;
+  color: #b42318;
+}
+
+.combos-create-error {
+  margin: 0 1.5rem 1.5rem;
+  padding: 0.75rem;
+  border: 1px solid #f2b8b5;
+  border-radius: 0.375rem;
+  background: #fff1f0;
+  color: #8c1d18;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.combos-dialog-actions {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 2;
+  justify-content: flex-end;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid #e8edf3;
+  background: #f7f9fc;
+}
+
 @media (max-width: 600px) {
   .combos-page {
     padding: 1rem;
@@ -408,6 +811,26 @@
 
   .combos-header {
     align-items: flex-start;
+  }
+
+  .combos-link-row {
+    grid-template-columns: minmax(0, 1fr) 2.75rem;
+  }
+
+  .combos-link-row .combos-form-field {
+    grid-column: 1 / -1;
+  }
+
+  .combos-link-row .combos-row-remove {
+    grid-column: 2;
+  }
+
+  .combos-dialog-actions {
+    flex-direction: column-reverse;
+  }
+
+  .combos-button {
+    width: 100%;
   }
 
   .combos-filter-button,

@@ -1,10 +1,32 @@
-import { useEffect, useId, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import Toast from "../../components/Toast";
 import SearchInput from "../../components/SearchInput";
+import { ACCESS } from "../../config/permissions";
+import { useAuth } from "../../contexts/authContext";
 import api from "../../services/api";
 import { matchesSearch } from "../../utils/search";
 import NoImage from "../../assets/noimageavailable.webp";
 import "./Combos.css";
+
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const IMAGE_FIELDS = ["banner", "canva", "additionalInfo"];
+const createLinkRow = (id) => ({ id, label: "", url: "" });
+const createAccessoryRow = (id) => ({ id, accessory: "", label: "" });
+const createProductRow = (id) => ({ id, closure: "", accessories: [] });
+const createInitialForm = () => ({
+  baseFamily: "",
+  baseFamilyLabel: "",
+  usefulLinks: [],
+  products: [createProductRow(0)],
+});
+const parsePriceInCents = (value) => {
+  const normalizedValue = value.trim();
+  if (!/^\d+(?:[.,]\d{1,2})?$/.test(normalizedValue)) return null;
+
+  const parsedValue = Number(normalizedValue.replace(",", "."));
+  return Number.isFinite(parsedValue) ? Math.round(parsedValue * 100) : null;
+};
 
 const uniqueOptions = (items) => {
   const options = new Map();
@@ -53,6 +75,9 @@ const FilterGroup = ({ legend, options, selectedIds, onSelect, onSelectAll }) =>
 };
 
 const Combos = () => {
+  const { can } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [combos, setCombos] = useState([]);
   const [status, setStatus] = useState("loading");
   const [searchTerm, setSearchTerm] = useState("");
@@ -61,6 +86,19 @@ const Combos = () => {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const filterPanelId = useId();
   const filterTitleId = useId();
+  const createDialogRef = useRef(null);
+  const rowIdRef = useRef(1);
+  const fileInputRefs = useRef({});
+  const imagePreviewsRef = useRef({});
+  const [isCreating, setIsCreating] = useState(false);
+  const [createError, setCreateError] = useState("");
+  const [toastMessage, setToastMessage] = useState(location.state?.toast ?? "");
+  const [optionsStatus, setOptionsStatus] = useState("idle");
+  const [availableFamilies, setAvailableFamilies] = useState([]);
+  const [availableAccessories, setAvailableAccessories] = useState([]);
+  const [createForm, setCreateForm] = useState(createInitialForm);
+  const [imageFiles, setImageFiles] = useState({});
+  const [imagePreviews, setImagePreviews] = useState({});
   const accessoryOptions = useMemo(() => uniqueOptions(combos.flatMap(getComboAccessories)), [combos]);
   const chipOptions = useMemo(() => uniqueOptions(combos.map((combo) => combo.baseFamily?.chip)), [combos]);
   const activeFiltersCount = selectedAccessoryIds.size + selectedChipIds.size;
@@ -110,6 +148,294 @@ const Combos = () => {
     };
   }, []);
 
+  useEffect(() => {
+    if (!location.state?.toast) return;
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location.pathname, location.state, navigate]);
+
+  useEffect(() => {
+    imagePreviewsRef.current = imagePreviews;
+  }, [imagePreviews]);
+
+  useEffect(
+    () => () => {
+      Object.values(imagePreviewsRef.current).forEach((preview) => {
+        if (preview) URL.revokeObjectURL(preview);
+      });
+    },
+    [],
+  );
+
+  const loadOptions = async () => {
+    if (optionsStatus === "loading" || optionsStatus === "ready") return;
+
+    setOptionsStatus("loading");
+
+    try {
+      const [familiesResponse, accessoriesResponse] = await Promise.all([api.get("/family-bom"), api.get("/accessory")]);
+      const responses = [familiesResponse, accessoriesResponse];
+      if (responses.some(({ data }) => !data.success || !Array.isArray(data.result))) {
+        throw new Error("Resposta inválida ao carregar opções");
+      }
+
+      setAvailableFamilies(familiesResponse.data.result);
+      setAvailableAccessories(accessoriesResponse.data.result);
+      setOptionsStatus("ready");
+    } catch {
+      setOptionsStatus("error");
+    }
+  };
+
+  const openCreateDialog = () => {
+    setCreateError("");
+    createDialogRef.current?.showModal();
+    loadOptions();
+  };
+
+  const closeCreateDialog = () => {
+    if (!isCreating) createDialogRef.current?.close();
+  };
+
+  const clearCreateError = () => setCreateError("");
+
+  const selectFamily = (value) => {
+    const family = availableFamilies.find((entry) => `${entry.code} — ${entry.name}` === value);
+    setCreateForm((current) => ({
+      ...current,
+      baseFamily: family?._id ?? "",
+      baseFamilyLabel: value,
+    }));
+    clearCreateError();
+  };
+
+  const addUsefulLink = () => {
+    setCreateForm((current) => ({
+      ...current,
+      usefulLinks: [...current.usefulLinks, createLinkRow(rowIdRef.current++)],
+    }));
+    clearCreateError();
+  };
+
+  const updateUsefulLink = (id, field, value) => {
+    setCreateForm((current) => ({
+      ...current,
+      usefulLinks: current.usefulLinks.map((link) => (link.id === id ? { ...link, [field]: value } : link)),
+    }));
+    clearCreateError();
+  };
+
+  const removeUsefulLink = (id) => {
+    setCreateForm((current) => ({
+      ...current,
+      usefulLinks: current.usefulLinks.filter((link) => link.id !== id),
+    }));
+    clearCreateError();
+  };
+
+  const addProduct = () => {
+    setCreateForm((current) => ({
+      ...current,
+      products: [...current.products, createProductRow(rowIdRef.current++)],
+    }));
+    clearCreateError();
+  };
+
+  const updateProduct = (id, field, value) => {
+    setCreateForm((current) => ({
+      ...current,
+      products: current.products.map((product) => (product.id === id ? { ...product, [field]: value } : product)),
+    }));
+    clearCreateError();
+  };
+
+  const removeProduct = (id) => {
+    setCreateForm((current) => ({
+      ...current,
+      products:
+        current.products.length > 1
+          ? current.products.filter((product) => product.id !== id)
+          : current.products,
+    }));
+    clearCreateError();
+  };
+
+  const addProductAccessory = (productId) => {
+    setCreateForm((current) => ({
+      ...current,
+      products: current.products.map((product) =>
+        product.id === productId
+          ? { ...product, accessories: [...product.accessories, createAccessoryRow(rowIdRef.current++)] }
+          : product,
+      ),
+    }));
+    clearCreateError();
+  };
+
+  const selectProductAccessory = (productId, rowId, value) => {
+    const accessory = availableAccessories.find((entry) => `${entry.code} — ${entry.name}` === value);
+    setCreateForm((current) => ({
+      ...current,
+      products: current.products.map((product) =>
+        product.id === productId
+          ? {
+              ...product,
+              accessories: product.accessories.map((row) =>
+                row.id === rowId ? { ...row, accessory: accessory?._id ?? "", label: value } : row,
+              ),
+            }
+          : product,
+      ),
+    }));
+    clearCreateError();
+  };
+
+  const removeProductAccessory = (productId, rowId) => {
+    setCreateForm((current) => ({
+      ...current,
+      products: current.products.map((product) =>
+        product.id === productId
+          ? { ...product, accessories: product.accessories.filter((row) => row.id !== rowId) }
+          : product,
+      ),
+    }));
+    clearCreateError();
+  };
+
+  const getProductPreview = (product) => {
+    const familyName = availableFamilies.find((family) => family._id === createForm.baseFamily)?.name;
+    const accessoryNames = product.accessories
+      .map((row) => availableAccessories.find((accessory) => accessory._id === row.accessory)?.name)
+      .filter(Boolean);
+    return [familyName, ...accessoryNames].filter(Boolean).join(" ");
+  };
+
+  const selectImage = (field, event) => {
+    const file = event.target.files?.[0] ?? null;
+    if (!file) return;
+
+    if (!IMAGE_TYPES.includes(file.type)) {
+      event.target.value = "";
+      setCreateError("Selecione uma imagem JPEG, PNG ou WebP.");
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      event.target.value = "";
+      setCreateError("A imagem deve ter no máximo 10 MB.");
+      return;
+    }
+
+    if (imagePreviews[field]) URL.revokeObjectURL(imagePreviews[field]);
+    setImageFiles((current) => ({ ...current, [field]: file }));
+    setImagePreviews((current) => ({ ...current, [field]: URL.createObjectURL(file) }));
+    clearCreateError();
+  };
+
+  const removeImage = (field) => {
+    if (imagePreviews[field]) URL.revokeObjectURL(imagePreviews[field]);
+    setImageFiles((current) => ({ ...current, [field]: null }));
+    setImagePreviews((current) => ({ ...current, [field]: "" }));
+    if (fileInputRefs.current[field]) fileInputRefs.current[field].value = "";
+    clearCreateError();
+  };
+
+  const resetCreateForm = () => {
+    rowIdRef.current = 1;
+    Object.values(imagePreviews).forEach((preview) => {
+      if (preview) URL.revokeObjectURL(preview);
+    });
+    setCreateForm(createInitialForm());
+    setImageFiles({});
+    setImagePreviews({});
+    IMAGE_FIELDS.forEach((field) => {
+      if (fileInputRefs.current[field]) fileInputRefs.current[field].value = "";
+    });
+    setCreateError("");
+  };
+
+  const handleCreateSubmit = async (event) => {
+    event.preventDefault();
+
+    if (!createForm.baseFamily) {
+      setCreateError("Selecione uma família base válida da lista.");
+      return;
+    }
+
+    const invalidAccessory = createForm.products.some((product) =>
+      product.accessories.some((row) => !row.accessory),
+    );
+    if (invalidAccessory) {
+      setCreateError("Selecione cada acessório de uma opção válida ou remova a linha.");
+      return;
+    }
+
+    const duplicateAccessory = createForm.products.some((product) => {
+      const ids = product.accessories.map((row) => row.accessory);
+      return new Set(ids).size !== ids.length;
+    });
+    if (duplicateAccessory) {
+      setCreateError("Remova acessórios duplicados dentro de um mesmo produto.");
+      return;
+    }
+
+    const parsedProducts = createForm.products.map((product) => ({
+      ...product,
+      parsedClosure: parsePriceInCents(product.closure),
+    }));
+    if (parsedProducts.some((product) => product.parsedClosure === null)) {
+      setCreateError("Informe valores de fecho válidos, com no máximo duas casas decimais.");
+      return;
+    }
+
+    setIsCreating(true);
+    setCreateError("");
+
+    try {
+      const formData = new FormData();
+      formData.append("baseFamily", createForm.baseFamily);
+      formData.append(
+        "usefulLinks",
+        JSON.stringify(
+          createForm.usefulLinks.map(({ label, url }) => ({
+            label: label.trim(),
+            url: url.trim(),
+          })),
+        ),
+      );
+      formData.append(
+        "products",
+        JSON.stringify(
+          parsedProducts.map((product) => ({
+            accessories: product.accessories.map((row) => row.accessory),
+            closure: product.parsedClosure,
+          })),
+        ),
+      );
+      IMAGE_FIELDS.forEach((field) => {
+        if (imageFiles[field]) formData.append(field, imageFiles[field]);
+      });
+
+      const { data } = await api.post("/combo", formData);
+      if (!data.success || !data.result) {
+        throw new Error(data.message || "Não foi possível criar o combo");
+      }
+
+      const { data: listData } = await api.get("/combo");
+      if (!listData.success || !Array.isArray(listData.result)) {
+        throw new Error("Não foi possível atualizar a lista de combos");
+      }
+
+      setCombos(listData.result);
+      setToastMessage(`Combo "${data.result.baseFamily?.name || availableFamilies.find((family) => family._id === createForm.baseFamily)?.name}" criado com sucesso.`);
+      resetCreateForm();
+      createDialogRef.current?.close();
+    } catch (error) {
+      setCreateError(error.response?.data?.message || error.message || "Não foi possível criar o combo.");
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
   const toggleSelection = (setter, id) => {
     setter((current) => {
       const next = new Set(current);
@@ -131,6 +457,11 @@ const Combos = () => {
           <h1>Combos</h1>
           <p>Todos os combos</p>
         </div>
+        {can(ACCESS.write) && (
+          <button type="button" className="combos-create-button" onClick={openCreateDialog}>
+            Criar combo
+          </button>
+        )}
       </header>
 
       <div className="combos-toolbar">
@@ -145,7 +476,7 @@ const Combos = () => {
         <button
           className="combos-filter-button"
           type="button"
-          popovertarget={filterPanelId}
+          popoverTarget={filterPanelId}
           aria-controls={filterPanelId}
           aria-expanded={isFilterOpen}
           disabled={status !== "ready"}>
@@ -192,7 +523,7 @@ const Combos = () => {
             />
           </div>
           <footer className="combos-filter-footer">
-            <button type="button" className="combos-filter-done" popovertarget={filterPanelId} popovertargetaction="hide">
+            <button type="button" className="combos-filter-done" popoverTarget={filterPanelId} popoverTargetAction="hide">
               Concluir
             </button>
           </footer>
@@ -265,6 +596,244 @@ const Combos = () => {
             })}
           </ul>
         ))}
+      {can(ACCESS.write) && (
+        <dialog
+          className="combos-create-dialog"
+          ref={createDialogRef}
+          aria-labelledby="combos-create-title"
+          onCancel={(event) => {
+            if (isCreating) event.preventDefault();
+          }}>
+          <form onSubmit={handleCreateSubmit} aria-labelledby="combos-create-title">
+            <header className="combos-dialog-header">
+              <div>
+                <p className="combos-eyebrow">Novo cadastro</p>
+                <h1 id="combos-create-title">Criar combo</h1>
+              </div>
+              <button
+                type="button"
+                className="combos-dialog-close"
+                onClick={closeCreateDialog}
+                disabled={isCreating}
+                aria-label="Cancelar criação">
+                ×
+              </button>
+            </header>
+
+            <div className="combos-create-fields">
+              {optionsStatus === "loading" && <p className="combos-create-loading">Carregando opções...</p>}
+              {optionsStatus === "error" && (
+                <p className="combos-create-error" role="alert">
+                  Não foi possível carregar famílias e acessórios.
+                </p>
+              )}
+
+              <fieldset className="combos-form-section">
+                <legend>Família base</legend>
+                <div className="combos-form-field">
+                  <label htmlFor="combo-create-family">Família</label>
+                  <input
+                    id="combo-create-family"
+                    type="search"
+                    list="combo-create-family-options"
+                    value={createForm.baseFamilyLabel}
+                    onChange={(event) => selectFamily(event.target.value)}
+                    onClick={(event) => event.currentTarget.showPicker?.()}
+                    placeholder="Pesquisar por código ou nome"
+                    autoComplete="off"
+                    required
+                    autoFocus
+                    disabled={optionsStatus !== "ready"}
+                  />
+                  <datalist id="combo-create-family-options">
+                    {availableFamilies.map((family) => (
+                      <option value={`${family.code} — ${family.name}`} key={family._id} />
+                    ))}
+                  </datalist>
+                </div>
+              </fieldset>
+
+              <fieldset className="combos-form-section">
+                <legend>Links úteis</legend>
+                <div className="combos-create-rows">
+                  {createForm.usefulLinks.map((link, index) => (
+                    <div className="combos-link-row" key={link.id}>
+                      <div className="combos-form-field">
+                        <label htmlFor={`combo-create-link-label-${link.id}`}>Rótulo {index + 1}</label>
+                        <input
+                          id={`combo-create-link-label-${link.id}`}
+                          value={link.label}
+                          onChange={(event) => updateUsefulLink(link.id, "label", event.target.value)}
+                          required
+                        />
+                      </div>
+                      <div className="combos-form-field">
+                        <label htmlFor={`combo-create-link-url-${link.id}`}>URL {index + 1}</label>
+                        <input
+                          id={`combo-create-link-url-${link.id}`}
+                          type="url"
+                          value={link.url}
+                          onChange={(event) => updateUsefulLink(link.id, "url", event.target.value)}
+                          placeholder="https://..."
+                          required
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        className="combos-row-remove"
+                        onClick={() => removeUsefulLink(link.id)}
+                        aria-label={`Remover link ${index + 1}`}>
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <button type="button" className="combos-add-row" onClick={addUsefulLink}>
+                  + Adicionar link
+                </button>
+              </fieldset>
+
+              <fieldset className="combos-form-section">
+                <legend>Produtos</legend>
+                <div className="combos-product-list">
+                  {createForm.products.map((product, productIndex) => (
+                    <section className="combos-product-create-card" key={product.id} aria-labelledby={`combo-product-title-${product.id}`}>
+                      <header>
+                        <div>
+                          <p className="combos-eyebrow">Produto {productIndex + 1}</p>
+                          <h2 id={`combo-product-title-${product.id}`}>{getProductPreview(product) || "Selecione a família e os acessórios"}</h2>
+                        </div>
+                        <button
+                          type="button"
+                          className="combos-row-remove"
+                          onClick={() => removeProduct(product.id)}
+                          disabled={createForm.products.length === 1}
+                          aria-label={`Remover produto ${productIndex + 1}`}>
+                          ×
+                        </button>
+                      </header>
+
+                      <div className="combos-form-field">
+                        <label htmlFor={`combo-create-closure-${product.id}`}>Fecho (R$)</label>
+                        <input
+                          id={`combo-create-closure-${product.id}`}
+                          inputMode="decimal"
+                          value={product.closure}
+                          onChange={(event) => updateProduct(product.id, "closure", event.target.value)}
+                          placeholder="0,00"
+                          required
+                        />
+                      </div>
+
+                      <div className="combos-product-accessories">
+                        <h3>Acessórios do produto</h3>
+                        {product.accessories.map((row, accessoryIndex) => (
+                          <div className="combos-accessory-row" key={row.id}>
+                            <div className="combos-form-field">
+                              <label htmlFor={`combo-create-accessory-${row.id}`}>Acessório {accessoryIndex + 1}</label>
+                              <input
+                                id={`combo-create-accessory-${row.id}`}
+                                type="search"
+                                list={`combo-create-accessory-options-${row.id}`}
+                                value={row.label}
+                                onChange={(event) => selectProductAccessory(product.id, row.id, event.target.value)}
+                                onClick={(event) => event.currentTarget.showPicker?.()}
+                                placeholder="Pesquisar por código ou nome"
+                                autoComplete="off"
+                                required
+                              />
+                              <datalist id={`combo-create-accessory-options-${row.id}`}>
+                                {availableAccessories.map((accessory) => (
+                                  <option value={`${accessory.code} — ${accessory.name}`} key={accessory._id} />
+                                ))}
+                              </datalist>
+                            </div>
+                            <button
+                              type="button"
+                              className="combos-row-remove"
+                              onClick={() => removeProductAccessory(product.id, row.id)}
+                              aria-label={`Remover acessório ${accessoryIndex + 1} do produto ${productIndex + 1}`}>
+                              ×
+                            </button>
+                          </div>
+                        ))}
+                        <button
+                          type="button"
+                          className="combos-add-row"
+                          onClick={() => addProductAccessory(product.id)}
+                          disabled={optionsStatus !== "ready"}>
+                          + Adicionar acessório
+                        </button>
+                      </div>
+                    </section>
+                  ))}
+                </div>
+                <button type="button" className="combos-add-row" onClick={addProduct}>
+                  + Adicionar produto
+                </button>
+              </fieldset>
+
+              <fieldset className="combos-form-section">
+                <legend>Imagens</legend>
+                <div className="combos-images-grid">
+                  {[
+                    ["banner", "Banner"],
+                    ["canva", "Canva"],
+                    ["additionalInfo", "Informações adicionais"],
+                  ].map(([field, label]) => (
+                    <div className="combos-image-field" key={field}>
+                      <label htmlFor={`combo-create-${field}`}>{label}</label>
+                      <input
+                        ref={(element) => {
+                          fileInputRefs.current[field] = element;
+                        }}
+                        className="combos-image-input"
+                        id={`combo-create-${field}`}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={(event) => selectImage(field, event)}
+                      />
+                      <label className="combos-image-upload" htmlFor={`combo-create-${field}`}>
+                        {imageFiles[field] ? "Trocar imagem" : "Selecionar imagem"}
+                      </label>
+                      <small>JPEG, PNG ou WebP. Máximo: 10 MB.</small>
+                      {imagePreviews[field] && (
+                        <figure className="combos-image-preview">
+                          <img src={imagePreviews[field]} alt={`Prévia de ${label}`} />
+                          <figcaption>
+                            <span>{imageFiles[field]?.name}</span>
+                            <button type="button" onClick={() => removeImage(field)}>
+                              Remover
+                            </button>
+                          </figcaption>
+                        </figure>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </fieldset>
+            </div>
+
+            {createError && <p className="combos-create-error" role="alert">{createError}</p>}
+            <div className="combos-dialog-actions">
+              <button
+                type="button"
+                className="combos-button combos-button-secondary"
+                onClick={closeCreateDialog}
+                disabled={isCreating}>
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="combos-button combos-button-primary"
+                disabled={isCreating || optionsStatus !== "ready"}>
+                {isCreating ? "Criando..." : "Criar combo"}
+              </button>
+            </div>
+          </form>
+        </dialog>
+      )}
+      {toastMessage && <Toast message={toastMessage} duration={4000} type="success" onClose={() => setToastMessage("")} />}
     </main>
   );
 };

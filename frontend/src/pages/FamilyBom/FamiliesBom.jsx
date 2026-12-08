@@ -411,7 +411,7 @@ const FamiliesBom = () => {
         <button
           className="families-bom-filter-button"
           type="button"
-          popovertarget={filterPanelId}
+          popoverTarget={filterPanelId}
           aria-controls={filterPanelId}
           aria-expanded={isFilterOpen}
           disabled={status !== "ready"}>
@@ -460,7 +460,7 @@ const FamiliesBom = () => {
           </div>
 
           <footer className="families-bom-filter-footer">
-            <button type="button" className="families-bom-filter-done" popovertarget={filterPanelId} popovertargetaction="hide">
+            <button type="button" className="families-bom-filter-done" popoverTarget={filterPanelId} popoverTargetAction="hide">
               Concluir
             </button>
           </footer>

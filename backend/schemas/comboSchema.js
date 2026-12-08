@@ -3,16 +3,16 @@ import { z } from "zod";
 const usefulLinksSchema = z.array(
   z.object({
     label: z.string("Rótulo precisa ser uma String").trim().min(1, "Rótulo é obrigatório"),
-    url: z.string("URL precisa ser uma String").trim().min(1, "URL é obrigatória"),
+    url: z.url("URL inválida"),
   }),
 );
 const accessoriesSchema = z.array(z.string("Acessório precisa ser uma String").trim().min(1, "Acessório é obrigatório"));
 const productsSchema = z.array(
   z.object({
     accessories: accessoriesSchema,
-    closure: z.coerce.number("Fechamento precisa ser um número"),
+    closure: z.coerce.number("Fechamento precisa ser um número").nonnegative("Fechamento não pode ser negativo"),
   }),
-);
+).min(1, "Pelo menos um produto é obrigatório");
 
 const createComboSchema = z
   .object({
@@ -25,7 +25,8 @@ const createComboSchema = z
       .element.extend({
         accessories: accessoriesSchema.optional().default([]),
       })
-      .array(),
+      .array()
+      .min(1, "Pelo menos um produto é obrigatório"),
   })
   .strict();
 

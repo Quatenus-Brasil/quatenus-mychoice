@@ -33,6 +33,17 @@
 .combo-back-link:focus-visible,
 .combo-guide-link:focus-visible,
 .combo-image-link:focus-visible,
+.combo-edit-button:focus-visible,
+.combo-delete-button:focus-visible,
+.combo-edit-button-primary:focus-visible,
+.combo-edit-button-secondary:focus-visible,
+.combo-edit-button-danger:focus-visible,
+.combo-edit-close:focus-visible,
+.combo-edit-row-remove:focus-visible,
+.combo-edit-add-row:focus-visible,
+.combo-edit-image-upload:focus-visible,
+.combo-edit-image-preview button:focus-visible,
+.combo-form-field :is(input, textarea, select):focus-visible,
 .combo-products-wrapper:focus-visible,
 .combo-month-select select:focus-visible {
   outline: 3px solid #17243b;
@@ -71,6 +82,91 @@
 .combo-header {
   padding: 1.5rem;
   border-bottom: 1px solid #e8edf3;
+}
+
+.combo-header-actions,
+.combo-edit-header,
+.combo-edit-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.combo-header-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.combo-edit-button,
+.combo-delete-button,
+.combo-edit-button-primary,
+.combo-edit-button-secondary,
+.combo-edit-button-danger {
+  min-block-size: 3rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.375rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.combo-edit-button,
+.combo-delete-button {
+  min-block-size: 2rem;
+  padding: 0.375rem 0.625rem;
+}
+
+.combo-edit-button {
+  border: 1px solid #008c80;
+  background: #008c80;
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+.combo-edit-button-primary {
+  border: 1px solid #008c80;
+  background: #008c80;
+  color: #fff;
+}
+
+.combo-edit-button-secondary {
+  border: 1px solid #c9d6e5;
+  background: #fff;
+  color: #40536e;
+}
+
+.combo-delete-button {
+  border: 1px solid #c9d6e5;
+  background: #fff;
+  color: #b42318;
+}
+
+.combo-edit-button-danger {
+  border: 1px solid #b42318;
+  background: #b42318;
+  color: #fff;
+}
+
+.combo-edit-button:hover,
+.combo-edit-button-primary:hover {
+  border-color: #00746b;
+  background: #00746b;
+}
+
+.combo-edit-button-secondary:hover,
+.combo-delete-button:hover,
+.combo-edit-close:hover,
+.combo-edit-row-remove:hover,
+.combo-edit-add-row:hover,
+.combo-edit-image-upload:hover,
+.combo-edit-image-preview button:hover {
+  background: #eef3f7;
+}
+
+.combo-edit-button-danger:hover {
+  border-color: #8c1d18;
+  background: #8c1d18;
 }
 
 .combo-header h1 {
@@ -547,6 +643,381 @@
   font-size: 1.5rem;
 }
 
+.combo-edit-dialog {
+  width: min(60rem, calc(100% - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #17243b;
+  box-shadow: 0 1.5rem 4rem rgb(23 36 59 / 28%);
+}
+
+.combo-delete-dialog {
+  width: min(30rem, calc(100% - 2rem));
+  padding: 0;
+  border: 0;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #17243b;
+  box-shadow: 0 1.5rem 4rem rgb(23 36 59 / 28%);
+}
+
+.combo-delete-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.combo-delete-dialog::backdrop {
+  overflow: hidden;
+  background: rgb(23 36 59 / 52%);
+  overscroll-behavior: contain;
+}
+
+.combo-delete-content {
+  padding: 1.5rem;
+}
+
+.combo-delete-content h1 {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 1.5rem;
+}
+
+.combo-delete-content > div > p:last-child {
+  margin: 0;
+  color: #40536e;
+  line-height: 1.6;
+}
+
+.combo-edit-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.combo-edit-dialog::backdrop {
+  overflow: hidden;
+  background: rgb(23 36 59 / 52%);
+  overscroll-behavior: contain;
+}
+
+.combo-edit-dialog > form {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.combo-edit-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 1.5rem;
+  border-bottom: 1px solid #e8edf3;
+  background: #fff;
+}
+
+.combo-edit-header h1 {
+  margin: 0.25rem 0 0;
+  font-size: 1.5rem;
+}
+
+.combo-edit-close {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: #536884;
+  font: inherit;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.combo-edit-fields {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  background: #f8fafc;
+}
+
+.combo-edit-loading {
+  margin: 0;
+  color: #60728b;
+  text-align: center;
+}
+
+.combo-edit-section {
+  min-width: 0;
+  margin: 0;
+  padding: 1.25rem;
+  border: 1px solid #d8e1eb;
+  border-radius: 0.625rem;
+  background: #fff;
+}
+
+.combo-edit-section legend {
+  padding-inline: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.combo-form-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.combo-form-field label,
+.combo-edit-image-field > label:first-child {
+  color: #263b55;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.combo-form-field :is(input, textarea, select) {
+  width: 100%;
+  min-inline-size: 0;
+  min-block-size: 3rem;
+  padding: 0.75rem;
+  border: 1px solid #9cacc0;
+  border-radius: 0.375rem;
+  background: #fff;
+  color: #17243b;
+  font: inherit;
+  font-size: max(1rem, 1em);
+}
+
+.combo-form-field :is(input, textarea, select):user-invalid {
+  border-color: #b42318;
+}
+
+.combo-edit-rows,
+.combo-edit-product-list {
+  display: grid;
+}
+
+.combo-edit-link-row,
+.combo-edit-accessory-row {
+  display: grid;
+  align-items: end;
+  gap: 0.75rem;
+  padding-block: 0.875rem;
+}
+
+.combo-edit-link-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 2.75rem;
+}
+
+.combo-edit-accessory-row {
+  grid-template-columns: minmax(0, 1fr) 2.75rem;
+}
+
+.combo-edit-link-row + .combo-edit-link-row,
+.combo-edit-accessory-row + .combo-edit-accessory-row {
+  border-top: 1px solid #e8edf3;
+}
+
+.combo-edit-row-remove,
+.combo-edit-add-row,
+.combo-edit-image-upload,
+.combo-edit-image-preview button {
+  border: 1px solid #c9d6e5;
+  border-radius: 0.375rem;
+  background: #fff;
+  color: #40536e;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.combo-edit-row-remove {
+  inline-size: 2.75rem;
+  block-size: 3rem;
+  color: #b42318;
+  font-size: 1.25rem;
+}
+
+.combo-edit-add-row,
+.combo-edit-image-upload,
+.combo-edit-image-preview button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.8125rem;
+}
+
+.combo-edit-add-row {
+  margin-block-start: 0.5rem;
+}
+
+.combo-edit-product-list {
+  gap: 1rem;
+}
+
+.combo-edit-product-card {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #d8e1eb;
+  border-radius: 0.625rem;
+  background: #fbfcfe;
+}
+
+.combo-edit-product-card > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: 1rem;
+}
+
+.combo-edit-product-card h2 {
+  margin: 0.25rem 0 0;
+  overflow-wrap: anywhere;
+  font-size: 1rem;
+}
+
+.combo-edit-product-accessories {
+  margin-block-start: 1rem;
+  padding-block-start: 1rem;
+  border-top: 1px solid #e8edf3;
+}
+
+.combo-edit-product-accessories h3 {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.combo-edit-images {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+
+.combo-edit-image-field {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.combo-edit-image-input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  min-inline-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+
+.combo-edit-image-input:focus-visible + .combo-edit-image-upload {
+  outline: 3px solid #17243b;
+  outline-offset: 2px;
+}
+
+.combo-edit-image-upload {
+  justify-self: start;
+  border-style: dashed;
+  background: #f7f9fc;
+}
+
+.combo-edit-image-field small {
+  color: #60728b;
+  font-size: 0.75rem;
+}
+
+.combo-edit-image-preview {
+  display: grid;
+  min-width: 0;
+  gap: 0.75rem;
+  margin: 0.25rem 0 0;
+  padding: 0.75rem;
+  border: 1px solid #d8e1eb;
+  border-radius: 0.5rem;
+  background: #f7f9fc;
+}
+
+.combo-edit-image-preview img {
+  display: block;
+  inline-size: 100%;
+  block-size: 10rem;
+  object-fit: contain;
+  border-radius: 0.375rem;
+  background: #eef3f7;
+}
+
+.combo-edit-image-preview figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+  color: #60728b;
+  font-size: 0.75rem;
+}
+
+.combo-edit-image-preview figcaption span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.combo-edit-image-preview button {
+  flex: 0 0 auto;
+  border-color: #f0b5b2;
+  color: #b42318;
+}
+
+.combo-edit-error,
+.combo-delete-error {
+  margin: 0 1.5rem 1.5rem;
+  padding: 0.75rem;
+  border: 1px solid #f2b8b5;
+  border-radius: 0.375rem;
+  background: #fff1f0;
+  color: #8c1d18;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.combo-delete-error {
+  margin-block-start: 0;
+}
+
+.combo-edit-options-error {
+  margin: 0;
+}
+
+.combo-edit-actions {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 2;
+  justify-content: flex-end;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid #e8edf3;
+  background: #f7f9fc;
+}
+
+.combo-edit-button-primary:disabled,
+.combo-edit-button-secondary:disabled,
+.combo-edit-button-danger:disabled,
+.combo-edit-close:disabled,
+.combo-edit-row-remove:disabled,
+.combo-edit-add-row:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 .combo-materials-dialog {
   width: min(68rem, calc(100% - 2rem));
   max-block-size: calc(100dvh - 2rem);
@@ -1015,20 +1486,54 @@
     flex-direction: column;
   }
 
+  .combo-header-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
   .combo-guide-actions {
     justify-content: flex-start;
   }
 }
 
 @media (max-width: 480px) {
+  .combo-edit-dialog,
+  .combo-delete-dialog,
   .combo-materials-dialog {
     width: calc(100% - 1rem);
     max-block-size: calc(100dvh - 1rem);
   }
 
+  .combo-edit-header,
   .combo-materials-header,
   .combo-materials-footer {
     padding-inline: 1rem;
+  }
+
+  .combo-edit-fields {
+    padding: 1rem;
+  }
+
+  .combo-edit-link-row {
+    grid-template-columns: minmax(0, 1fr) 2.75rem;
+  }
+
+  .combo-edit-link-row .combo-form-field {
+    grid-column: 1 / -1;
+  }
+
+  .combo-edit-link-row .combo-edit-row-remove {
+    grid-column: 2;
+  }
+
+  .combo-edit-actions {
+    flex-direction: column-reverse;
+  }
+
+  .combo-edit-button-primary,
+  .combo-edit-button-secondary,
+  .combo-edit-button-danger {
+    width: 100%;
   }
 
   .combo-mobile-months {
@@ -1047,7 +1552,9 @@
 
 @media (pointer: coarse) {
   .combo-guide-link,
-  .combo-month-select select {
+  .combo-month-select select,
+  .combo-edit-button,
+  .combo-delete-button {
     min-block-size: 2.75rem;
   }
 }

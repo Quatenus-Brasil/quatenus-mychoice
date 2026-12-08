@@ -1,13 +1,44 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import NoImage from "../../assets/noimageavailable.webp";
+import Toast from "../../components/Toast";
+import { ACCESS } from "../../config/permissions";
+import { useAuth } from "../../contexts/authContext";
 import api from "../../services/api";
 import "./Combo.css";
 
 const MONTHS = [12, 24, 36, 48, 60];
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const IMAGE_FIELDS = ["banner", "canva", "additionalInfo"];
 const priceFormatter = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
 const formatPrice = (value) => (value === undefined || value === null ? "R$ N/A" : priceFormatter.format(value / 100));
+const formatDecimalForInput = (value) =>
+  Number(value ?? 0)
+    .toFixed(2)
+    .replace(".", ",");
+const parsePriceInCents = (value) => {
+  const normalizedValue = value.trim();
+  if (!/^\d+(?:[.,]\d{1,2})?$/.test(normalizedValue)) return null;
+
+  const parsedValue = Number(normalizedValue.replace(",", "."));
+  return Number.isFinite(parsedValue) ? Math.round(parsedValue * 100) : null;
+};
+const createLinkRow = (id, link = {}) => ({
+  id,
+  label: link.label ?? "",
+  url: link.url ?? "",
+});
+const createAccessoryRow = (id, accessory = {}) => ({
+  id,
+  accessory: accessory._id ?? "",
+  label: accessory._id ? `${accessory.code} — ${accessory.name}` : "",
+});
+const createProductRow = (id, product = {}, accessories = []) => ({
+  id,
+  closure: formatDecimalForInput((product.closure ?? 0) / 100),
+  accessories,
+});
 
 const ItemRow = ({ origin, entry, multiplier = 1 }) => (
   <tr>
@@ -85,13 +116,32 @@ const MonthSelect = ({ label, value, onChange, className = "" }) => {
 const Combo = () => {
   const { code } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
+  const { can } = useAuth();
+  const editDialogRef = useRef(null);
+  const deleteDialogRef = useRef(null);
+  const materialsDialogRef = useRef(null);
+  const rowIdRef = useRef(1);
+  const fileInputRefs = useRef({});
+  const imagePreviewsRef = useRef({});
   const [combo, setCombo] = useState(null);
   const [status, setStatus] = useState("loading");
   const [notFound, setNotFound] = useState(false);
   const [withAdhesionMonths, setWithAdhesionMonths] = useState(12);
   const [withoutAdhesionMonths, setWithoutAdhesionMonths] = useState(12);
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const materialsDialogRef = useRef(null);
+  const [optionsStatus, setOptionsStatus] = useState("idle");
+  const [availableFamilies, setAvailableFamilies] = useState([]);
+  const [availableAccessories, setAvailableAccessories] = useState([]);
+  const [editForm, setEditForm] = useState(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [editError, setEditError] = useState("");
+  const [deleteError, setDeleteError] = useState("");
+  const [saveMessage, setSaveMessage] = useState("");
+  const [imageFiles, setImageFiles] = useState({});
+  const [imagePreviews, setImagePreviews] = useState({});
+  const [removedImages, setRemovedImages] = useState({});
 
   useEffect(() => {
     let cancelled = false;
@@ -145,6 +195,330 @@ const Combo = () => {
   useEffect(() => {
     if (selectedProduct && !materialsDialogRef.current?.open) materialsDialogRef.current?.showModal();
   }, [selectedProduct]);
+
+  useEffect(() => {
+    if (editForm && !editDialogRef.current?.open) editDialogRef.current?.showModal();
+  }, [editForm]);
+
+  useEffect(() => {
+    imagePreviewsRef.current = imagePreviews;
+  }, [imagePreviews]);
+
+  useEffect(
+    () => () => {
+      Object.values(imagePreviewsRef.current).forEach((preview) => {
+        if (preview.startsWith("blob:")) URL.revokeObjectURL(preview);
+      });
+    },
+    [],
+  );
+
+  const loadOptions = async () => {
+    if (optionsStatus === "loading" || optionsStatus === "ready") return;
+    setOptionsStatus("loading");
+
+    try {
+      const [familiesResponse, accessoriesResponse] = await Promise.all([api.get("/family-bom"), api.get("/accessory")]);
+      if (
+        !familiesResponse.data.success ||
+        !Array.isArray(familiesResponse.data.result) ||
+        !accessoriesResponse.data.success ||
+        !Array.isArray(accessoriesResponse.data.result)
+      ) {
+        throw new Error("Resposta inválida ao carregar opções");
+      }
+
+      setAvailableFamilies(familiesResponse.data.result);
+      setAvailableAccessories(accessoriesResponse.data.result);
+      setOptionsStatus("ready");
+    } catch {
+      setOptionsStatus("error");
+    }
+  };
+
+  const clearBlobPreviews = (previews) => {
+    Object.values(previews).forEach((preview) => {
+      if (preview.startsWith("blob:")) URL.revokeObjectURL(preview);
+    });
+  };
+
+  const openEditDialog = () => {
+    rowIdRef.current = 1;
+    clearBlobPreviews(imagePreviewsRef.current);
+    setEditForm({
+      baseFamily: combo.baseFamily?._id ?? "",
+      baseFamilyLabel: combo.baseFamily ? `${combo.baseFamily.code} — ${combo.baseFamily.name}` : "",
+      usefulLinks: (combo.usefulLinks ?? []).map((link) => createLinkRow(rowIdRef.current++, link)),
+      products: combo.products.map((product) =>
+        createProductRow(
+          rowIdRef.current++,
+          product,
+          product.accessories.map((accessory) => createAccessoryRow(rowIdRef.current++, accessory)),
+        ),
+      ),
+    });
+    setImageFiles({});
+    setImagePreviews(Object.fromEntries(IMAGE_FIELDS.map((field) => [field, combo[field] || ""])));
+    setRemovedImages({});
+    setEditError("");
+    IMAGE_FIELDS.forEach((field) => {
+      if (fileInputRefs.current[field]) fileInputRefs.current[field].value = "";
+    });
+    loadOptions();
+  };
+
+  const selectFamily = (value) => {
+    const family = availableFamilies.find((entry) => `${entry.code} — ${entry.name}` === value);
+    setEditForm((current) => ({
+      ...current,
+      baseFamily: family?._id ?? "",
+      baseFamilyLabel: value,
+    }));
+    setEditError("");
+  };
+
+  const addUsefulLink = () => {
+    setEditForm((current) => ({
+      ...current,
+      usefulLinks: [...current.usefulLinks, createLinkRow(rowIdRef.current++)],
+    }));
+    setEditError("");
+  };
+
+  const updateUsefulLink = (id, field, value) => {
+    setEditForm((current) => ({
+      ...current,
+      usefulLinks: current.usefulLinks.map((link) => (link.id === id ? { ...link, [field]: value } : link)),
+    }));
+    setEditError("");
+  };
+
+  const removeUsefulLink = (id) => {
+    setEditForm((current) => ({
+      ...current,
+      usefulLinks: current.usefulLinks.filter((link) => link.id !== id),
+    }));
+    setEditError("");
+  };
+
+  const addProduct = () => {
+    setEditForm((current) => ({
+      ...current,
+      products: [...current.products, createProductRow(rowIdRef.current++)],
+    }));
+    setEditError("");
+  };
+
+  const updateProduct = (id, field, value) => {
+    setEditForm((current) => ({
+      ...current,
+      products: current.products.map((product) => (product.id === id ? { ...product, [field]: value } : product)),
+    }));
+    setEditError("");
+  };
+
+  const removeProduct = (id) => {
+    setEditForm((current) => ({
+      ...current,
+      products: current.products.length > 1 ? current.products.filter((product) => product.id !== id) : current.products,
+    }));
+    setEditError("");
+  };
+
+  const addProductAccessory = (productId) => {
+    setEditForm((current) => ({
+      ...current,
+      products: current.products.map((product) =>
+        product.id === productId
+          ? { ...product, accessories: [...product.accessories, createAccessoryRow(rowIdRef.current++)] }
+          : product,
+      ),
+    }));
+    setEditError("");
+  };
+
+  const selectProductAccessory = (productId, rowId, value) => {
+    const accessory = availableAccessories.find((entry) => `${entry.code} — ${entry.name}` === value);
+    setEditForm((current) => ({
+      ...current,
+      products: current.products.map((product) =>
+        product.id === productId
+          ? {
+              ...product,
+              accessories: product.accessories.map((row) =>
+                row.id === rowId ? { ...row, accessory: accessory?._id ?? "", label: value } : row,
+              ),
+            }
+          : product,
+      ),
+    }));
+    setEditError("");
+  };
+
+  const removeProductAccessory = (productId, rowId) => {
+    setEditForm((current) => ({
+      ...current,
+      products: current.products.map((product) =>
+        product.id === productId
+          ? { ...product, accessories: product.accessories.filter((row) => row.id !== rowId) }
+          : product,
+      ),
+    }));
+    setEditError("");
+  };
+
+  const getProductPreview = (product) => {
+    const familyName = availableFamilies.find((family) => family._id === editForm.baseFamily)?.name ?? combo.baseFamily?.name;
+    const accessoryNames = product.accessories
+      .map(
+        (row) =>
+          availableAccessories.find((accessory) => accessory._id === row.accessory)?.name ??
+          row.label.split(" — ")[1],
+      )
+      .filter(Boolean);
+    return [familyName, ...accessoryNames].filter(Boolean).join(" ");
+  };
+
+  const selectImage = (field, event) => {
+    const file = event.target.files?.[0] ?? null;
+    if (!file) return;
+
+    if (!IMAGE_TYPES.includes(file.type)) {
+      event.target.value = "";
+      setEditError("Selecione uma imagem JPEG, PNG ou WebP.");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      event.target.value = "";
+      setEditError("A imagem deve ter no máximo 10 MB.");
+      return;
+    }
+    if (imagePreviews[field]?.startsWith("blob:")) URL.revokeObjectURL(imagePreviews[field]);
+    setImageFiles((current) => ({ ...current, [field]: file }));
+    setImagePreviews((current) => ({ ...current, [field]: URL.createObjectURL(file) }));
+    setRemovedImages((current) => ({ ...current, [field]: false }));
+    setEditError("");
+  };
+
+  const removeImage = (field) => {
+    if (imagePreviews[field]?.startsWith("blob:")) URL.revokeObjectURL(imagePreviews[field]);
+    setImageFiles((current) => ({ ...current, [field]: null }));
+    setImagePreviews((current) => ({ ...current, [field]: "" }));
+    setRemovedImages((current) => ({ ...current, [field]: true }));
+    if (fileInputRefs.current[field]) fileInputRefs.current[field].value = "";
+    setEditError("");
+  };
+
+  const closeEditDialog = () => {
+    if (!isSaving) editDialogRef.current?.close();
+  };
+
+  const handleEditSubmit = async (event) => {
+    event.preventDefault();
+
+    if (!editForm.baseFamily) {
+      setEditError("Selecione uma família base válida da lista.");
+      return;
+    }
+    if (editForm.products.length === 0) {
+      setEditError("Adicione pelo menos um produto ao combo.");
+      return;
+    }
+
+    const invalidAccessory = editForm.products.some((product) =>
+      product.accessories.some((row) => !row.accessory),
+    );
+    if (invalidAccessory) {
+      setEditError("Selecione cada acessório de uma opção válida ou remova a linha.");
+      return;
+    }
+
+    const duplicateAccessory = editForm.products.some((product) => {
+      const ids = product.accessories.map((row) => row.accessory);
+      return new Set(ids).size !== ids.length;
+    });
+    if (duplicateAccessory) {
+      setEditError("Remova acessórios duplicados dentro de um mesmo produto.");
+      return;
+    }
+
+    const parsedProducts = editForm.products.map((product) => ({
+      ...product,
+      parsedClosure: parsePriceInCents(product.closure),
+    }));
+    if (parsedProducts.some((product) => product.parsedClosure === null)) {
+      setEditError("Informe valores de fecho válidos, com no máximo duas casas decimais.");
+      return;
+    }
+
+    setIsSaving(true);
+    setEditError("");
+
+    try {
+      const formData = new FormData();
+      formData.append("baseFamily", editForm.baseFamily);
+      formData.append(
+        "usefulLinks",
+        JSON.stringify(
+          editForm.usefulLinks.map(({ label, url }) => ({
+            label: label.trim(),
+            url: url.trim(),
+          })),
+        ),
+      );
+      formData.append(
+        "products",
+        JSON.stringify(
+          parsedProducts.map((product) => ({
+            accessories: product.accessories.map((row) => row.accessory),
+            closure: product.parsedClosure,
+          })),
+        ),
+      );
+      IMAGE_FIELDS.forEach((field) => {
+        if (imageFiles[field]) formData.append(field, imageFiles[field]);
+        else if (removedImages[field]) formData.append(field, "null");
+      });
+
+      const { data } = await api.patch(`/combo/${combo._id}`, formData);
+      if (!data.success || !data.result) throw new Error(data.message || "Não foi possível editar o combo");
+
+      const { data: refreshedData } = await api.get(`/combo/${combo._id}`);
+      if (!refreshedData.success || !refreshedData.result) throw new Error("Não foi possível recarregar o combo");
+
+      const refreshedCombo = refreshedData.result;
+      setCombo(refreshedCombo);
+      setSaveMessage("Combo atualizado com sucesso.");
+      editDialogRef.current?.close();
+      setEditForm(null);
+
+      if (refreshedCombo.baseFamily?.code !== code) {
+        navigate(`/combos/${encodeURIComponent(refreshedCombo.baseFamily.code)}`, {
+          replace: true,
+          state: { comboId: refreshedCombo._id, comboCode: refreshedCombo.baseFamily.code },
+        });
+      }
+    } catch (error) {
+      setEditError(error.response?.data?.message || error.message || "Não foi possível editar o combo.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    setIsDeleting(true);
+    setDeleteError("");
+
+    try {
+      const { data } = await api.delete(`/combo/${combo._id}`);
+      if (!data.success) throw new Error(data.message || "Não foi possível excluir o combo");
+      navigate("/combos", { replace: true, state: { toast: `Combo "${combo.baseFamily.name}" excluído com sucesso.` } });
+    } catch (error) {
+      setDeleteError(error.response?.data?.message || error.message || "Não foi possível excluir o combo.");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const openMaterialsDialog = (product, event) => {
     event.currentTarget.closest("[popover]")?.hidePopover();
@@ -202,7 +576,25 @@ const Combo = () => {
             <p className="combo-eyebrow">Combo</p>
             <h1>{family.name}</h1>
           </div>
-          <span className="combo-code">{family.code}</span>
+          <div className="combo-header-actions">
+            <span className="combo-code">{family.code}</span>
+            {can(ACCESS.write) && (
+              <>
+                <button type="button" className="combo-edit-button" onClick={openEditDialog}>
+                  Editar combo
+                </button>
+                <button
+                  type="button"
+                  className="combo-delete-button"
+                  onClick={() => {
+                    setDeleteError("");
+                    deleteDialogRef.current?.showModal();
+                  }}>
+                  Excluir
+                </button>
+              </>
+            )}
+          </div>
         </header>
 
         <div className="combo-summary">
@@ -431,7 +823,7 @@ const Combo = () => {
                       <button
                         type="button"
                         className="combo-product-menu-trigger"
-                        popovertarget={`product-actions-${product._id || product.id}`}
+                        popoverTarget={`product-actions-${product._id || product.id}`}
                         aria-label={`Abrir opções de ${product.name}`}>
                         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                           <circle cx="12" cy="5" r="1.75" />
@@ -472,6 +864,285 @@ const Combo = () => {
           </section>
         )}
       </article>
+
+      {can(ACCESS.write) && editForm && (
+        <dialog
+          className="combo-edit-dialog"
+          ref={editDialogRef}
+          aria-labelledby="combo-edit-title"
+          onCancel={(event) => {
+            if (isSaving) event.preventDefault();
+          }}>
+          <form onSubmit={handleEditSubmit} aria-labelledby="combo-edit-title">
+            <header className="combo-edit-header">
+              <div>
+                <p className="combo-eyebrow">Edição de combo</p>
+                <h1 id="combo-edit-title">Editar {combo.baseFamily.name}</h1>
+              </div>
+              <button
+                type="button"
+                className="combo-edit-close"
+                onClick={closeEditDialog}
+                disabled={isSaving}
+                aria-label="Cancelar edição">
+                ×
+              </button>
+            </header>
+
+            <div className="combo-edit-fields">
+              {optionsStatus === "loading" && <p className="combo-edit-loading">Carregando opções...</p>}
+              {optionsStatus === "error" && (
+                <p className="combo-edit-error combo-edit-options-error" role="alert">
+                  Não foi possível carregar famílias e acessórios.
+                </p>
+              )}
+
+              <fieldset className="combo-edit-section">
+                <legend>Família base</legend>
+                <div className="combo-form-field">
+                  <label htmlFor="combo-edit-family">Família</label>
+                  <input
+                    id="combo-edit-family"
+                    name="baseFamily"
+                    type="search"
+                    list="combo-edit-family-options"
+                    value={editForm.baseFamilyLabel}
+                    onChange={(event) => selectFamily(event.target.value)}
+                    onClick={(event) => event.currentTarget.showPicker?.()}
+                    placeholder="Pesquisar por código ou nome"
+                    autoComplete="off"
+                    required
+                    autoFocus
+                  />
+                  <datalist id="combo-edit-family-options">
+                    {availableFamilies.map((familyOption) => (
+                      <option value={`${familyOption.code} — ${familyOption.name}`} key={familyOption._id} />
+                    ))}
+                  </datalist>
+                </div>
+              </fieldset>
+
+              <fieldset className="combo-edit-section">
+                <legend>Links úteis</legend>
+                <div className="combo-edit-rows">
+                  {editForm.usefulLinks.map((link, index) => (
+                    <div className="combo-edit-link-row" key={link.id}>
+                      <div className="combo-form-field">
+                        <label htmlFor={`combo-edit-link-label-${link.id}`}>Rótulo {index + 1}</label>
+                        <input
+                          id={`combo-edit-link-label-${link.id}`}
+                          name={`linkLabel${link.id}`}
+                          value={link.label}
+                          onChange={(event) => updateUsefulLink(link.id, "label", event.target.value)}
+                          required
+                        />
+                      </div>
+                      <div className="combo-form-field">
+                        <label htmlFor={`combo-edit-link-url-${link.id}`}>URL {index + 1}</label>
+                        <input
+                          id={`combo-edit-link-url-${link.id}`}
+                          name={`linkUrl${link.id}`}
+                          type="url"
+                          value={link.url}
+                          onChange={(event) => updateUsefulLink(link.id, "url", event.target.value)}
+                          placeholder="https://..."
+                          required
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        className="combo-edit-row-remove"
+                        onClick={() => removeUsefulLink(link.id)}
+                        aria-label={`Remover link ${index + 1}`}>
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <button type="button" className="combo-edit-add-row" onClick={addUsefulLink}>
+                  + Adicionar link
+                </button>
+              </fieldset>
+
+              <fieldset className="combo-edit-section">
+                <legend>Produtos</legend>
+                <div className="combo-edit-product-list">
+                  {editForm.products.map((product, productIndex) => (
+                    <section className="combo-edit-product-card" key={product.id} aria-labelledby={`combo-edit-product-title-${product.id}`}>
+                      <header>
+                        <div>
+                          <p className="combo-eyebrow">Produto {productIndex + 1}</p>
+                          <h2 id={`combo-edit-product-title-${product.id}`}>{getProductPreview(product) || "Selecione a família e os acessórios"}</h2>
+                        </div>
+                        <button
+                          type="button"
+                          className="combo-edit-row-remove"
+                          onClick={() => removeProduct(product.id)}
+                          disabled={editForm.products.length === 1}
+                          aria-label={`Remover produto ${productIndex + 1}`}>
+                          ×
+                        </button>
+                      </header>
+
+                      <div className="combo-form-field">
+                        <label htmlFor={`combo-edit-closure-${product.id}`}>Fecho (R$)</label>
+                        <input
+                          id={`combo-edit-closure-${product.id}`}
+                          name={`closure${product.id}`}
+                          inputMode="decimal"
+                          value={product.closure}
+                          onChange={(event) => updateProduct(product.id, "closure", event.target.value)}
+                          placeholder="0,00"
+                          required
+                        />
+                      </div>
+
+                      <div className="combo-edit-product-accessories">
+                        <h3>Acessórios do produto</h3>
+                        {product.accessories.map((row, accessoryIndex) => (
+                          <div className="combo-edit-accessory-row" key={row.id}>
+                            <div className="combo-form-field">
+                              <label htmlFor={`combo-edit-accessory-${row.id}`}>Acessório {accessoryIndex + 1}</label>
+                              <input
+                                id={`combo-edit-accessory-${row.id}`}
+                                name={`accessory${row.id}`}
+                                type="search"
+                                list={`combo-edit-accessory-options-${row.id}`}
+                                value={row.label}
+                                onChange={(event) => selectProductAccessory(product.id, row.id, event.target.value)}
+                                onClick={(event) => event.currentTarget.showPicker?.()}
+                                placeholder="Pesquisar por código ou nome"
+                                autoComplete="off"
+                                required
+                              />
+                              <datalist id={`combo-edit-accessory-options-${row.id}`}>
+                                {availableAccessories.map((accessory) => (
+                                  <option value={`${accessory.code} — ${accessory.name}`} key={accessory._id} />
+                                ))}
+                              </datalist>
+                            </div>
+                            <button
+                              type="button"
+                              className="combo-edit-row-remove"
+                              onClick={() => removeProductAccessory(product.id, row.id)}
+                              aria-label={`Remover acessório ${accessoryIndex + 1} do produto ${productIndex + 1}`}>
+                              ×
+                            </button>
+                          </div>
+                        ))}
+                        <button
+                          type="button"
+                          className="combo-edit-add-row"
+                          onClick={() => addProductAccessory(product.id)}
+                          disabled={optionsStatus !== "ready"}>
+                          + Adicionar acessório
+                        </button>
+                      </div>
+                    </section>
+                  ))}
+                </div>
+                <button type="button" className="combo-edit-add-row" onClick={addProduct}>
+                  + Adicionar produto
+                </button>
+              </fieldset>
+
+              <fieldset className="combo-edit-section">
+                <legend>Imagens</legend>
+                <div className="combo-edit-images">
+                  {[
+                    ["banner", "Banner"],
+                    ["canva", "Canva"],
+                    ["additionalInfo", "Informações adicionais"],
+                  ].map(([field, label]) => (
+                    <div className="combo-edit-image-field" key={field}>
+                      <label htmlFor={`combo-edit-${field}`}>{label}</label>
+                      <input
+                        ref={(element) => {
+                          fileInputRefs.current[field] = element;
+                        }}
+                        className="combo-edit-image-input"
+                        id={`combo-edit-${field}`}
+                        name={field}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={(event) => selectImage(field, event)}
+                      />
+                      <label className="combo-edit-image-upload" htmlFor={`combo-edit-${field}`}>
+                        {imagePreviews[field] ? "Trocar imagem" : "Selecionar imagem"}
+                      </label>
+                      <small>JPEG, PNG ou WebP. Máximo: 10 MB.</small>
+                      {imagePreviews[field] && (
+                        <figure className="combo-edit-image-preview">
+                          <img src={imagePreviews[field]} alt={`Prévia de ${label}`} />
+                          <figcaption>
+                            <span>{imageFiles[field]?.name || "Imagem atual"}</span>
+                            <button type="button" onClick={() => removeImage(field)}>
+                              Remover
+                            </button>
+                          </figcaption>
+                        </figure>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </fieldset>
+            </div>
+
+            {editError && (
+              <p className="combo-edit-error" role="alert">
+                {editError}
+              </p>
+            )}
+            <div className="combo-edit-actions">
+              <button type="button" className="combo-edit-button-secondary" onClick={closeEditDialog} disabled={isSaving}>
+                Cancelar
+              </button>
+              <button type="submit" className="combo-edit-button-primary" disabled={isSaving}>
+                {isSaving ? "Salvando..." : "Salvar alterações"}
+              </button>
+            </div>
+          </form>
+        </dialog>
+      )}
+
+      {can(ACCESS.write) && (
+        <dialog
+          className="combo-delete-dialog"
+          ref={deleteDialogRef}
+          aria-labelledby="combo-delete-title"
+          aria-describedby="combo-delete-description"
+          onCancel={(event) => {
+            if (isDeleting) event.preventDefault();
+          }}>
+          <div className="combo-delete-content">
+            <div>
+              <p className="combo-eyebrow">Ação permanente</p>
+              <h1 id="combo-delete-title">Excluir combo?</h1>
+              <p id="combo-delete-description">
+                O combo <strong>{family.name}</strong> será excluído permanentemente. Esta ação não pode ser desfeita.
+              </p>
+            </div>
+          </div>
+          {deleteError && (
+            <p className="combo-delete-error" role="alert">
+              {deleteError}
+            </p>
+          )}
+          <div className="combo-edit-actions">
+            <button type="button" className="combo-edit-button-danger" onClick={handleDelete} disabled={isDeleting}>
+              {isDeleting ? "Excluindo..." : "Excluir combo"}
+            </button>
+            <button
+              type="button"
+              className="combo-edit-button-secondary"
+              onClick={() => deleteDialogRef.current?.close()}
+              disabled={isDeleting}
+              autoFocus>
+              Cancelar
+            </button>
+          </div>
+        </dialog>
+      )}
 
       <dialog className="combo-materials-dialog" ref={materialsDialogRef} aria-labelledby="combo-materials-title" onClose={() => setSelectedProduct(null)}>
         {selectedProduct && (
@@ -586,6 +1257,7 @@ const Combo = () => {
           </>
         )}
       </dialog>
+      {saveMessage && <Toast message={saveMessage} duration={4000} type="success" onClose={() => setSaveMessage("")} />}
     </main>
   );
 };
