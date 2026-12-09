@@ -138,6 +138,7 @@ const Combo = () => {
   const [withAdhesionMonths, setWithAdhesionMonths] = useState(12);
   const [withoutAdhesionMonths, setWithoutAdhesionMonths] = useState(12);
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [expandedProductIds, setExpandedProductIds] = useState([]);
   const [optionsStatus, setOptionsStatus] = useState("idle");
   const [availableFamilies, setAvailableFamilies] = useState([]);
   const [availableAccessories, setAvailableAccessories] = useState([]);
@@ -156,6 +157,7 @@ const Combo = () => {
 
     const loadCombo = async () => {
       setCombo(null);
+      setExpandedProductIds([]);
       setNotFound(false);
       setStatus("loading");
 
@@ -534,6 +536,12 @@ const Combo = () => {
     setSelectedProduct(product);
   };
 
+  const toggleProductAccordion = (productId) => {
+    setExpandedProductIds((current) =>
+      current.includes(productId) ? current.filter((id) => id !== productId) : [...current, productId],
+    );
+  };
+
   if (status === "loading") {
     return (
       <main className="combo-page">
@@ -808,58 +816,145 @@ const Combo = () => {
                   <th scope="col"></th>
                 </tr>
               </thead>
-              <tbody>
-                {combo.products.map((product) => (
-                  <tr key={product._id || product.id}>
-                    <th scope="row">
-                      <span className="combo-product-code">{product.code}</span>
-                      <strong>{product.name}</strong>
-                    </th>
-                    <td data-label="Adesão" className="combo-price">
-                      {formatPrice(product.adhesion)}
-                    </td>
-                    <td data-label={`Com adesão — ${withAdhesionMonths} meses`} className="combo-price">
-                      {formatPrice(product[`adhesion${withAdhesionMonths}months`])}
-                    </td>
-                    <td data-label={`Sem adesão — ${withoutAdhesionMonths} meses`} className="combo-price">
-                      {formatPrice(product[`noAdhesion${withoutAdhesionMonths}months`])}
-                    </td>
-                    <td data-label="Fecho" className="combo-price">
-                      {formatPrice(product.closure)}
-                    </td>
-                    <td className="combo-product-actions">
-                      <button
-                        type="button"
-                        className="combo-product-menu-trigger"
-                        popoverTarget={`product-actions-${product._id || product.id}`}
-                        aria-label={`Abrir opções de ${product.name}`}>
-                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                          <circle cx="12" cy="5" r="1.75" />
-                          <circle cx="12" cy="12" r="1.75" />
-                          <circle cx="12" cy="19" r="1.75" />
-                        </svg>
-                      </button>
-                      <div className="combo-product-menu" id={`product-actions-${product._id || product.id}`} popover="auto">
-                        <button type="button" onClick={(event) => openMaterialsDialog(product, event)}>
-                          O que enviar
-                        </button>
-                        {product.activationGuide && (
-                          <a
-                            href={product.activationGuide}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(event) => event.currentTarget.closest("[popover]")?.hidePopover()}>
-                            Guia de ativação
-                            <span className="combo-external-icon" aria-hidden="true">
-                              ↗
+              {combo.products.map((product) => {
+                const productId = product._id || product.id;
+                const accessories = product.accessories ?? [];
+                const hasAccessories = accessories.length > 0;
+                const isExpanded = hasAccessories && expandedProductIds.includes(productId);
+                const accessoriesPanelId = `product-accessories-${productId}`;
+
+                return (
+                  <tbody
+                    key={productId}
+                    className={isExpanded ? "combo-product-group is-expanded" : "combo-product-group"}>
+                    <tr className="combo-product-row">
+                      <th scope="row" className={hasAccessories ? "combo-product-cell-expandable" : undefined}>
+                        {hasAccessories ? (
+                          <button
+                            type="button"
+                            className="combo-product-toggle"
+                            aria-expanded={isExpanded}
+                            aria-controls={accessoriesPanelId}
+                            onClick={() => toggleProductAccordion(productId)}>
+                            <svg
+                              className="combo-product-chevron"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2.25"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true">
+                              <path d="m6 9 6 6 6-6" />
+                            </svg>
+                            <span className="combo-product-heading">
+                              <span className="combo-product-code">{product.code}</span>
+                              <strong>{product.name}</strong>
                             </span>
-                          </a>
+                          </button>
+                        ) : (
+                          <span className="combo-product-heading">
+                            <span className="combo-product-code">{product.code}</span>
+                            <strong>{product.name}</strong>
+                          </span>
                         )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
+                      </th>
+                      <td data-label="Adesão" className="combo-price">
+                        {formatPrice(product.adhesion)}
+                      </td>
+                      <td data-label={`Com adesão — ${withAdhesionMonths} meses`} className="combo-price">
+                        {formatPrice(product[`adhesion${withAdhesionMonths}months`])}
+                      </td>
+                      <td data-label={`Sem adesão — ${withoutAdhesionMonths} meses`} className="combo-price">
+                        {formatPrice(product[`noAdhesion${withoutAdhesionMonths}months`])}
+                      </td>
+                      <td data-label="Fecho" className="combo-price">
+                        {formatPrice(product.closure)}
+                      </td>
+                      <td className="combo-product-actions">
+                        <button
+                          type="button"
+                          className="combo-product-menu-trigger"
+                          popoverTarget={`product-actions-${productId}`}
+                          aria-label={`Abrir opções de ${product.name}`}>
+                          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <circle cx="12" cy="5" r="1.75" />
+                            <circle cx="12" cy="12" r="1.75" />
+                            <circle cx="12" cy="19" r="1.75" />
+                          </svg>
+                        </button>
+                        <div className="combo-product-menu" id={`product-actions-${productId}`} popover="auto">
+                          <button type="button" onClick={(event) => openMaterialsDialog(product, event)}>
+                            O que enviar
+                          </button>
+                          {product.activationGuide && (
+                            <a
+                              href={product.activationGuide}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(event) => event.currentTarget.closest("[popover]")?.hidePopover()}>
+                              Guia de ativação
+                              <span className="combo-external-icon" aria-hidden="true">
+                                ↗
+                              </span>
+                            </a>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                    {hasAccessories && (
+                      <tr id={accessoriesPanelId} className="combo-product-accessories-row">
+                        <td colSpan={6} className="combo-product-accessories-cell">
+                          <div className="combo-product-accessories-collapse" inert={!isExpanded}>
+                            <div className="combo-product-accessories-inner">
+                              <div className="combo-product-accessories-content">
+                                <ul className="combo-product-accessories-list">
+                                  {accessories.map((accessory) => (
+                                    <li className="combo-product-accessory-card" key={accessory._id || accessory.id}>
+                                      <div className="combo-product-accessory-header">
+                                        <div className="combo-product-accessory-identity">
+                                          <span className="combo-equipment-code">{accessory.code}</span>
+                                          <h3>{accessory.name}</h3>
+                                        </div>
+                                        <Link
+                                          className="combo-product-accessory-link"
+                                          to={`/acessorios/${encodeURIComponent(accessory.code)}`}
+                                          state={{ accessoryId: accessory._id, accessoryCode: accessory.code }}
+                                          target="_blank"
+                                          rel="noopener noreferrer">
+                                          Ver acessório
+                                          <span className="combo-visually-hidden"> {accessory.name}</span>
+                                          <span className="combo-external-icon" aria-hidden="true">
+                                            ↗
+                                          </span>
+                                        </Link>
+                                      </div>
+
+                                      <div className="combo-product-accessory-body">
+                                        <div className="combo-product-accessory-section">
+                                          <span className="combo-product-accessory-label">Descrição</span>
+                                          <p>{accessory.desc || "N/A"}</p>
+                                        </div>
+
+                                        {accessory.observation?.trim() && (
+                                          <div className="combo-observation combo-product-accessory-observation">
+                                            <span className="combo-product-accessory-label">Observação</span>
+                                            <p>{accessory.observation}</p>
+                                          </div>
+                                        )}
+                                      </div>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                );
+              })}
             </table>
           </div>
         </section>
