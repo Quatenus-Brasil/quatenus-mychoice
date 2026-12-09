@@ -14,6 +14,8 @@ const CAROUSEL_SLIDES = [
   { id: "slide-3", src: slide3, alt: "Foto de caminhões estacionados em um pátio" },
 ];
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 const Login = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -141,7 +143,7 @@ const Login = () => {
                 <a
                   href="#recuperar-senha"
                   className="login-forgot-link"
-                  onClick={(e) => alert("Para recuperar sua senha, será necessário abrir um caso no Salesforce para o Desenvolvimento.")}>
+                  onClick={(_e) => alert("Para recuperar sua senha, será necessário abrir um caso no Salesforce para o Desenvolvimento.")}>
                   Esqueceu a senha?
                 </a>
               </div>
@@ -254,7 +256,7 @@ const Login = () => {
         </div>
 
         <footer className="login-footer">
-          <p className="login-copyright">© {new Date().getFullYear()} Quatenus MyChoice</p>
+          <p className="login-copyright">© {CURRENT_YEAR} Quatenus MyChoice</p>
           <a className="login-github-link" href="https://github.com/Quatenus-Brasil/quatenus-mychoice" rel="noopener noreferrer" target="_blank">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path
