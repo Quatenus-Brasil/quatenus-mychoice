@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import DocumentDebugDialog from "../../components/DocumentDebugDialog";
 import Toast from "../../components/Toast";
 import { ACCESS } from "../../config/permissions";
 import { useAuth } from "../../contexts/authContext";
@@ -270,6 +271,7 @@ const Chip = () => {
           </div>
           <div className="chip-header-actions">
             <span className="chip-code">{chip.code}</span>
+            <DocumentDebugDialog data={chip} title={`Chip (${chip.code})`} />
             {can(ACCESS.write) && (
               <>
                 <button type="button" className="chip-edit-button" onClick={openEditDialog}>

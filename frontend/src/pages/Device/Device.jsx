@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import DocumentDebugDialog from "../../components/DocumentDebugDialog";
 import Toast from "../../components/Toast";
 import { ACCESS } from "../../config/permissions";
 import { useAuth } from "../../contexts/authContext";
@@ -329,6 +330,7 @@ const Device = () => {
           </div>
           <div className="device-header-actions">
             <span className="device-code">{device.code}</span>
+            <DocumentDebugDialog data={device} title={`Dispositivo (${device.code})`} />
             {can(ACCESS.write) && (
               <>
                 <button type="button" className="device-edit-button" onClick={openEditDialog}>

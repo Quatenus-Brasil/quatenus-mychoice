@@ -1,0 +1,135 @@
+.debug-trigger {
+  padding: 6px 10px;
+  border: 1px solid #888;
+  border-radius: 4px;
+  background: #f5f5f5;
+  color: #222;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.debug-trigger:hover {
+  background: #e5e5e5;
+}
+
+.debug-dialog {
+  width: min(900px, 92vw);
+  max-height: 85vh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  color: #111;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+}
+
+.debug-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.debug-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e5e5e5;
+  background: #fafafa;
+}
+
+.debug-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.debug-actions button {
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+  color: #111;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.debug-actions button:hover {
+  background: #f0f0f0;
+}
+
+.debug-search-bar {
+  padding: 10px 16px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.debug-search-bar input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.debug-content {
+  max-height: 65vh;
+  overflow: auto;
+  padding: 12px 16px;
+}
+
+.debug-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 220px) minmax(0, 1fr);
+  gap: 12px;
+  padding: 6px 8px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.debug-key {
+  font-weight: 600;
+  color: #333;
+  word-break: break-word;
+}
+
+.debug-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #111;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.debug-group {
+  margin: 6px 0;
+  border-left: 2px solid #ddd;
+  padding-left: 10px;
+}
+
+.debug-group-title {
+  padding: 4px 0;
+  font-weight: 700;
+  color: #111;
+  cursor: pointer;
+}
+
+.debug-group-body {
+  margin-top: 4px;
+}
+
+.debug-json {
+  margin: 0;
+  padding: 12px;
+  border-radius: 4px;
+  background: #f7f7f7;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.debug-empty {
+  margin: 0;
+  color: #666;
+}

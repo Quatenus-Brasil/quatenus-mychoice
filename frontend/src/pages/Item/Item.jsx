@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import DocumentDebugDialog from "../../components/DocumentDebugDialog";
 import Toast from "../../components/Toast";
 import { ACCESS } from "../../config/permissions";
 import { useAuth } from "../../contexts/authContext";
@@ -270,6 +271,7 @@ const Item = () => {
           </div>
           <div className="item-header-actions">
             <span className="item-code">{item.code}</span>
+            <DocumentDebugDialog data={item} title={`Item (${item.code})`} />
             {can(ACCESS.write) && (
               <>
                 <button type="button" className="item-edit-button" onClick={openEditDialog}>

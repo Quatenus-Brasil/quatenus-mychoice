@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import NoImage from "../../assets/noimageavailable.webp";
+import DocumentDebugDialog from "../../components/DocumentDebugDialog";
 import Toast from "../../components/Toast";
 import { ACCESS } from "../../config/permissions";
 import { useAuth } from "../../contexts/authContext";
@@ -594,6 +595,7 @@ const Combo = () => {
           </div>
           <div className="combo-header-actions">
             <span className="combo-code">{family.code}</span>
+            <DocumentDebugDialog data={combo} title={`Combo (${family.code})`} />
             {can(ACCESS.write) && (
               <>
                 <button type="button" className="combo-edit-button" onClick={openEditDialog}>

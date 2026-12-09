@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import DocumentDebugDialog from "../../components/DocumentDebugDialog";
 import Toast from "../../components/Toast";
 import { ACCESS } from "../../config/permissions";
 import { useAuth } from "../../contexts/authContext";
@@ -367,6 +368,7 @@ const FamilyBom = () => {
           </div>
           <div className="family-bom-header-actions">
             <span className="family-bom-code">{familyBom.code}</span>
+            <DocumentDebugDialog data={familyBom} title={`B.O.M Família (${familyBom.code})`} />
             {can(ACCESS.write) && (
               <>
                 <button type="button" className="family-bom-edit-button" onClick={openEditDialog}>
