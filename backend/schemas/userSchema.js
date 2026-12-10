@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { USER_SECTORS } from "../constants/userSectors.js";
 
 const createUserSchema = z
   .object({
@@ -6,7 +7,7 @@ const createUserSchema = z
     name: z.string("Nome precisa ser uma String").trim().min(1, "Nome é obrigatório"),
     email: z.string("Email precisa ser uma String").trim().toLowerCase().email("Email inválido"),
     password: z.string("Senha precisa ser uma String").trim().min(6, "Senha deve ter no mínimo 6 caracteres"),
-    sector: z.string("Setor precisa ser uma String").trim().min(1, "Setor é obrigatório"),
+    sector: z.enum(USER_SECTORS, "Setor inválido"),
     admin: z.boolean("Admin deve ser verdadeiro ou falso"),
     manager: z.boolean("Gestão deve ser verdadeiro ou falso"),
   })

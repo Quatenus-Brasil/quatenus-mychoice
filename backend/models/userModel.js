@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { Schema } from "mongoose";
 import bcrypt from "bcrypt";
+import { USER_SECTORS } from "../constants/userSectors.js";
 
 const userSchema = new Schema({
   active: {
@@ -26,21 +27,7 @@ const userSchema = new Schema({
   sector: {
     type: String,
     required: true,
-    enum: [
-      "Direção",
-      "Marketing",
-      "Vendas",
-      "Recursos Humanos",
-      "Compras",
-      "Suporte & Operações",
-      "Logística",
-      "Infraestrutura",
-      "Qualidade",
-      "Financeiro",
-      "Customer Success",
-      "Parcerias e Inovação",
-      "Desenvolvimento"
-    ],
+    enum: USER_SECTORS,
   },
   admin: {
     type: Boolean,

@@ -18,6 +18,8 @@ import FamiliesBom from "./pages/FamilyBom/FamiliesBom";
 import FamilyBom from "./pages/FamilyBom/FamilyBom";
 import Combos from "./pages/Combo/Combos";
 import Combo from "./pages/Combo/Combo";
+import User from "./pages/User/User";
+import Users from "./pages/User/Users";
 import { ACCESS } from "./config/permissions";
 
 function FamiliesBomRoute() {
@@ -67,7 +69,15 @@ function PrivateRoutes() {
                 path="/usuarios"
                 element={
                   <ProtectedRoute access={ACCESS.adminOnly}>
-                    <SectionPlaceholder title="Usuários" />
+                    <Users />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/usuarios/:id"
+                element={
+                  <ProtectedRoute access={ACCESS.adminOnly}>
+                    <User />
                   </ProtectedRoute>
                 }
               />
@@ -82,14 +92,6 @@ function PrivateRoutes() {
 
 function PublicRoute({ children }) {
   return Cookies.get("token") ? <Navigate to="/" replace /> : children;
-}
-
-function SectionPlaceholder({ title }) {
-  return (
-    <main style={{ padding: "2rem" }}>
-      <h1>{title}</h1>
-    </main>
-  );
 }
 
 function App() {
